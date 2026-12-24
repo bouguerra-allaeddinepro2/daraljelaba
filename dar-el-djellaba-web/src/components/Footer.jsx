@@ -1,4 +1,3 @@
-import { Link } from '../lib/router'
 import { MapPin, ShieldCheck, MessageCircle } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
 
@@ -38,11 +37,6 @@ export default function Footer() {
             <MessageCircle className="w-4 h-4" />
             <span>خدمة الزبائن عبر واتساب</span>
           </a>
-          <div className="pt-1">
-            <Link to="/admin-media" className="text-[11px] text-white/45 hover:text-white/80 underline">
-              إدارة صور المنتجات
-            </Link>
-          </div>
         </div>
       </div>
 

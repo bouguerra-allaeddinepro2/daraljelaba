@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #6b1d45;
+  --color-brand-dark: #4f1332;
+  --color-brand-soft: #f5e6ee;
+  --color-gold: #b8860b;
+  --color-gold-soft: #fef7e0;
+  --color-ivory: #f8f5f7;
+  --color-ink: #24171f;
+  --color-muted: #6c5a65;
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #f8f5f7;
+  color: #24171f;
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+  direction: rtl;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .card-luxury {
+    background: #ffffff;
+    border: 1px solid rgba(107, 29, 69, 0.1);
+    border-radius: 18px;
+    box-shadow: 0 2px 12px rgba(107, 29, 69, 0.04);
+  }
+
+  .btn-press {
+    transition: transform 110ms ease, background-color 140ms ease, opacity 140ms ease;
+  }
+
+  .btn-press:active {
+    transform: scale(0.97);
+  }
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

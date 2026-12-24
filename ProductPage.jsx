@@ -64,7 +64,6 @@ export default function ProductPage() {
     const nameEl = document.getElementById('field-customer-name')
     const phoneEl = document.getElementById('field-phone')
     const communeBtn = document.getElementById('field-commune')
-    const addressEl = document.getElementById('field-address')
 
     let target = form
     if (nameEl && nameEl.value.trim().length < 2) {
@@ -73,8 +72,6 @@ export default function ProductPage() {
       target = phoneEl
     } else if (communeBtn && /اختاري/.test(communeBtn.textContent || '')) {
       target = communeBtn
-    } else if (addressEl && !addressEl.value.trim()) {
-      target = addressEl
     }
 
     target.scrollIntoView({ behavior: 'smooth', block: 'center' })

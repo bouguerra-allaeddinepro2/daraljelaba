@@ -60,3 +60,10 @@ export function normalizeArSearch(str) {
     .replace(/\s+/g, ' ')
     .trim()
 }
+
+export function normalizeFrCompact(str) {
+  return normalizeFrKey(str)
+    .replace(/[\s'’\-_]/g, '')
+    .replace(/(.)\1+/g, '$1')
+}
+

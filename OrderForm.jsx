@@ -21,10 +21,20 @@ import {
   isValidDzPhone,
   normalizeArSearch,
   normalizeDzPhone,
+  normalizeFrCompact,
   normalizeFrKey,
 } from '../lib/format'
 import { submitWebOrder } from '../lib/supabase'
 import { trackInitiateCheckout, trackPurchase } from '../lib/metaPixel'
+
+const COMMUNES_AR_COMPACT = Object.fromEntries(
+  Object.entries(COMMUNES_AR).map(([k, v]) => [normalizeFrCompact(k), v])
+)
+
+function lookupCommuneAr(name) {
+  if (!name) return ''
+  return COMMUNES_AR[normalizeFrKey(name)] || COMMUNES_AR_COMPACT[normalizeFrCompact(name)] || ''
+}
 
 const DRAFT_KEY = 'dar_el_djellaba_order_draft_v1'
 
@@ -126,7 +136,7 @@ export default function OrderForm({ product, onTotalChange }) {
           const normKey = normalizeFrKey(c.name)
           return {
             name: c.name,
-            ar: c.ar || staticAr[normKey] || COMMUNES_AR[normKey] || '',
+            ar: c.ar || staticAr[normKey] || lookupCommuneAr(c.name),
             hasStopDesk: Boolean(c.hasStopDesk),
           }
         })
@@ -153,13 +163,10 @@ export default function OrderForm({ product, onTotalChange }) {
   const availableCommunes = useMemo(() => {
     const list = liveCommunes[wilayaCode] || COMMUNES_BY_WILAYA[wilayaCode] || []
     return list
-      .map((c) => {
-        const normKey = normalizeFrKey(c.name)
-        return {
-          ...c,
-          ar: c.ar || COMMUNES_AR[normKey] || '',
-        }
-      })
+      .map((c) => ({
+        ...c,
+        ar: c.ar || lookupCommuneAr(c.name),
+      }))
       .sort((a, b) => Number(Boolean(b.hasStopDesk)) - Number(Boolean(a.hasStopDesk)))
   }, [wilayaCode, liveCommunes])
 
@@ -167,10 +174,12 @@ export default function OrderForm({ product, onTotalChange }) {
     const raw = communeSearch.trim()
     if (!raw) return availableCommunes
     const qFr = normalizeFrKey(raw)
+    const qCompact = normalizeFrCompact(raw)
     const qAr = normalizeArSearch(raw)
     return availableCommunes.filter(
       (c) =>
         (qFr && normalizeFrKey(c.name).includes(qFr)) ||
+        (qCompact && normalizeFrCompact(c.name).includes(qCompact)) ||
         (qAr && c.ar && normalizeArSearch(c.ar).includes(qAr))
     )
   }, [availableCommunes, communeSearch])
@@ -262,11 +271,6 @@ export default function OrderForm({ product, onTotalChange }) {
       setCommuneOpen(true)
       return
     }
-    if (deliveryType === 'home' && !address.trim()) {
-      setErrorMsg('يرجى كتابة العنوان للتوصيل إلى المنزل.')
-      document.getElementById('field-address')?.focus()
-      return
-    }
 
     setSubmitting(true)
     try {
@@ -277,7 +281,7 @@ export default function OrderForm({ product, onTotalChange }) {
         wilayaCode: selectedWilaya.code,
         wilayaName: selectedWilaya.name,
         commune, // التسمية الفرنسية الرسمية لـ EcoTrack / Anderson
-        address: deliveryType === 'home' ? address.trim() : '',
+        address: deliveryType === 'home' ? (address.trim() || commune) : '',
         modelRef: product.ref,
         modelName: product.name,
         size,
@@ -661,12 +665,12 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {deliveryType === 'home' && (
         <label className="block">
-          <span className="text-xs font-bold text-[#6c5a65]">العنوان الدقيق *</span>
+          <span className="text-xs font-bold text-[#6c5a65]">الحي / العنوان (اختياري)</span>
           <input
             id="field-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="الحي، الشارع، رقم العمارة..."
+            placeholder="الحي أو نقطة دالة قريبة (اختياري)"
             className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
           />
         </label>

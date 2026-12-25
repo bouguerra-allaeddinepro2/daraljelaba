@@ -24,6 +24,7 @@ import {
 } from '../lib/supabase'
 import { compressImageToWebP } from '../lib/imageCompress'
 import { formatDZD } from '../lib/format'
+import { PRESET_COLORS, getColorDisplayName, getColorHex, isLightHex } from '../data/colorSwatches'
 
 export default function AdminMediaPage() {
   const [session, setSession] = useState(null)
@@ -490,7 +491,7 @@ export default function AdminMediaPage() {
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2.5">
                 <label className="block">
                   <span className="text-xs font-bold text-[var(--color-muted)]">
                     المقاسات (مفصولة بفاصلة)
@@ -502,17 +503,81 @@ export default function AdminMediaPage() {
                     dir="ltr"
                   />
                 </label>
-                <label className="block">
-                  <span className="text-xs font-bold text-[var(--color-muted)]">
-                    الألوان (اختياري، مفصولة بفاصلة)
-                  </span>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--color-muted)]">
+                      الألوان المتوفرة (يبان اللون الفعلي لي تخيرو)
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_COLORS.slice(0, 12).map((preset) => {
+                      const currentList = m.colorsText
+                        .split(/[,،]/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                      const isOn = currentList.some(
+                        (c) => getColorDisplayName(c) === preset.name
+                      )
+                      const light = isLightHex(preset.hex)
+                      return (
+                        <button
+                          key={preset.name}
+                          type="button"
+                          onClick={() => {
+                            const nextList = isOn
+                              ? currentList.filter(
+                                  (c) => getColorDisplayName(c) !== preset.name
+                                )
+                              : [...currentList, preset.name]
+                            updateLocalModel(m.ref, { colorsText: nextList.join('، ') })
+                          }}
+                          className="h-8 px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1.5 btn-press"
+                          style={
+                            isOn
+                              ? {
+                                  backgroundColor: preset.hex,
+                                  borderColor: light ? '#5B1633' : preset.hex,
+                                  color: light ? '#1C1518' : '#FFFFFF',
+                                }
+                              : {
+                                  backgroundColor: '#FFFFFF',
+                                  borderColor: '#D4C8BC',
+                                  color: '#1C1518',
+                                }
+                          }
+                        >
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 inline-flex items-center justify-center"
+                            style={{
+                              backgroundColor:
+                                isOn && !light ? 'rgba(255,255,255,0.22)' : preset.hex,
+                              border: light
+                                ? '1px solid #C8BEB4'
+                                : isOn
+                                ? '1px solid rgba(255,255,255,0.5)'
+                                : '1px solid rgba(0,0,0,0.12)',
+                            }}
+                          >
+                            {isOn && (
+                              <Check
+                                className="w-2.5 h-2.5"
+                                style={{ color: light ? '#1C1518' : '#FFFFFF' }}
+                              />
+                            )}
+                          </span>
+                          <span>{preset.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
                   <input
                     value={m.colorsText}
                     onChange={(e) => updateLocalModel(m.ref, { colorsText: e.target.value })}
-                    placeholder="برغندي، أسود، بيج"
-                    className="w-full h-10 mt-1 px-3 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-xs font-bold"
+                    placeholder="أو اكتب لون مخصص (مثال: برغندي، أسود، بيج)"
+                    className="w-full h-10 px-3 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-xs font-bold"
                   />
-                </label>
+                </div>
               </div>
 
               <label className="block">

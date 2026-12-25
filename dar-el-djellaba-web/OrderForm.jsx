@@ -11,8 +11,10 @@ import {
   ArrowLeft,
   X,
   Building2,
+  Check,
 } from 'lucide-react'
 import { WILAYAS, WILAYA_MAP } from '../data/wilayas'
+import { getColorDisplayName, getColorHex, isLightHex } from '../data/colorSwatches'
 import COMMUNES_BY_WILAYA from '../data/communes.json'
 import COMMUNES_AR from '../data/communesAr.json'
 import {
@@ -443,25 +445,75 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       </div>
 
-      {/* 2. Optional Color Selector */}
+      {/* 2. Optional Color Selector with real visual color swatches */}
       {colors.length > 0 && (
-        <div className="space-y-1.5">
-          <span className="text-sm font-extrabold text-[var(--color-brand)] block">اللون</span>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-[var(--color-brand)]">اللون</span>
+            {color && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-ink)]">
+                <span
+                  className="w-3.5 h-3.5 rounded-full inline-block shrink-0"
+                  style={{
+                    backgroundColor: getColorHex(color),
+                    border: isLightHex(getColorHex(color))
+                      ? '1px solid #C8BEB4'
+                      : '1px solid rgba(0,0,0,0.12)',
+                  }}
+                />
+                <span>{getColorDisplayName(color)}</span>
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap gap-2">
-            {colors.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                className={`h-9 px-3.5 rounded-xl text-xs font-bold border btn-press ${
-                  color === c
-                    ? 'bg-[var(--color-brand)] text-white border-[var(--color-brand)]'
-                    : 'bg-white text-[var(--color-ink)] border-[var(--color-line-strong)] hover:border-[var(--color-brand)]'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+            {colors.map((c) => {
+              const hex = getColorHex(c)
+              const light = isLightHex(hex)
+              const label = getColorDisplayName(c)
+              const active = color === c
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setColor(c)}
+                  className="h-10 px-3 rounded-xl text-xs font-bold border inline-flex items-center gap-2 btn-press"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: hex,
+                          borderColor: light ? '#5B1633' : hex,
+                          color: light ? '#1C1518' : '#FFFFFF',
+                          boxShadow: '0 2px 8px rgba(28,21,24,0.16)',
+                        }
+                      : {
+                          backgroundColor: '#FFFFFF',
+                          borderColor: 'var(--color-line-strong)',
+                          color: 'var(--color-ink)',
+                        }
+                  }
+                >
+                  <span
+                    className="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: active && !light ? 'rgba(255,255,255,0.22)' : hex,
+                      border: light
+                        ? '1px solid #C8BEB4'
+                        : active
+                        ? '1px solid rgba(255,255,255,0.5)'
+                        : '1px solid rgba(0,0,0,0.12)',
+                    }}
+                  >
+                    {active && (
+                      <Check
+                        className="w-2.5 h-2.5"
+                        style={{ color: light ? '#1C1518' : '#FFFFFF' }}
+                      />
+                    )}
+                  </span>
+                  <span>{label}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

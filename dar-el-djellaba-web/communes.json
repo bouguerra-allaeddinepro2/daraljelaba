@@ -1,0 +1,310 @@
+{
+  "01": [
+    { "name": "Adrar", "ar": "أدرار", "hasStopDesk": true },
+    { "name": "Reggane", "ar": "رقان", "hasStopDesk": true },
+    { "name": "Aoulef", "ar": "أولف", "hasStopDesk": false },
+    { "name": "Zaouiet Kounta", "ar": "زاوية كنتة", "hasStopDesk": false }
+  ],
+  "02": [
+    { "name": "Chlef", "ar": "الشلف", "hasStopDesk": true },
+    { "name": "Tenes", "ar": "تنس", "hasStopDesk": true },
+    { "name": "Oued Fodda", "ar": "وادي الفضة", "hasStopDesk": false },
+    { "name": "Boukadir", "ar": "بوقادير", "hasStopDesk": false }
+  ],
+  "03": [
+    { "name": "Laghouat", "ar": "الأغواط", "hasStopDesk": true },
+    { "name": "Aflou", "ar": "أفلو", "hasStopDesk": true },
+    { "name": "Hassi R'Mel", "ar": "حاسي الرمل", "hasStopDesk": false }
+  ],
+  "04": [
+    { "name": "Oum El Bouaghi", "ar": "أم البواقي", "hasStopDesk": true },
+    { "name": "Ain M'Lila", "ar": "عين مليلة", "hasStopDesk": true },
+    { "name": "Ain Beida", "ar": "عين البيضاء", "hasStopDesk": true },
+    { "name": "Sigus", "ar": "سيقوس", "hasStopDesk": false }
+  ],
+  "05": [
+    { "name": "Batna", "ar": "باتنة", "hasStopDesk": true },
+    { "name": "Barika", "ar": "بريكة", "hasStopDesk": true },
+    { "name": "Ain Touta", "ar": "عين التوتة", "hasStopDesk": true },
+    { "name": "Merouana", "ar": "مروانة", "hasStopDesk": false },
+    { "name": "Tazoult", "ar": "تازولت", "hasStopDesk": false }
+  ],
+  "06": [
+    { "name": "Bejaia", "ar": "بجاية", "hasStopDesk": true },
+    { "name": "Akbou", "ar": "أقبو", "hasStopDesk": true },
+    { "name": "El Kseur", "ar": "القصر", "hasStopDesk": true },
+    { "name": "Sidi Aich", "ar": "سيدي عيش", "hasStopDesk": false },
+    { "name": "Tichy", "ar": "تيشي", "hasStopDesk": false }
+  ],
+  "07": [
+    { "name": "Biskra", "ar": "بسكرة", "hasStopDesk": true },
+    { "name": "Tolga", "ar": "طولقة", "hasStopDesk": true },
+    { "name": "Sidi Okba", "ar": "سيدي عقبة", "hasStopDesk": false },
+    { "name": "El Kantara", "ar": "القنطرة", "hasStopDesk": false }
+  ],
+  "08": [
+    { "name": "Bechar", "ar": "بشار", "hasStopDesk": true },
+    { "name": "Abadla", "ar": "العبادلة", "hasStopDesk": false },
+    { "name": "Kenadsa", "ar": "القنادسة", "hasStopDesk": false }
+  ],
+  "09": [
+    { "name": "Blida", "ar": "البليدة", "hasStopDesk": true },
+    { "name": "Boufarik", "ar": "بوفاريك", "hasStopDesk": true },
+    { "name": "Ouled Yaich", "ar": "أولاد يعيش", "hasStopDesk": true },
+    { "name": "Bouinan", "ar": "بوعينان", "hasStopDesk": false },
+    { "name": "El Affroun", "ar": "العفرون", "hasStopDesk": false }
+  ],
+  "10": [
+    { "name": "Bouira", "ar": "البويرة", "hasStopDesk": true },
+    { "name": "Lakhdaria", "ar": "الأخضرية", "hasStopDesk": true },
+    { "name": "Sour El Ghozlane", "ar": "سور الغزلان", "hasStopDesk": true },
+    { "name": "M'Chedallah", "ar": "مشدالة", "hasStopDesk": false }
+  ],
+  "11": [
+    { "name": "Tamanrasset", "ar": "تمنراست", "hasStopDesk": true },
+    { "name": "Abalessa", "ar": "أبلسة", "hasStopDesk": false }
+  ],
+  "12": [
+    { "name": "Tebessa", "ar": "تبسة", "hasStopDesk": true },
+    { "name": "Bir El Ater", "ar": "بئر العاتر", "hasStopDesk": true },
+    { "name": "Cheria", "ar": "الشريعة", "hasStopDesk": false }
+  ],
+  "13": [
+    { "name": "Tlemcen", "ar": "تلمسان", "hasStopDesk": true },
+    { "name": "Maghnia", "ar": "مغنية", "hasStopDesk": true },
+    { "name": "Mansourah", "ar": "منصورة", "hasStopDesk": true },
+    { "name": "Chetouane", "ar": "شتوان", "hasStopDesk": false },
+    { "name": "Ghazaouet", "ar": "الغزوات", "hasStopDesk": false }
+  ],
+  "14": [
+    { "name": "Tiaret", "ar": "تيارت", "hasStopDesk": true },
+    { "name": "Frenda", "ar": "فرندة", "hasStopDesk": true },
+    { "name": "Sougueur", "ar": "السوقر", "hasStopDesk": false }
+  ],
+  "15": [
+    { "name": "Tizi Ouzou", "ar": "تيزي وزو", "hasStopDesk": true },
+    { "name": "Azazga", "ar": "عزازقة", "hasStopDesk": true },
+    { "name": "Draa El Mizan", "ar": "ذراع الميزان", "hasStopDesk": true },
+    { "name": "Larbaa Nath Irathen", "ar": "الأربعاء ناث إيراثن", "hasStopDesk": false }
+  ],
+  "16": [
+    { "name": "Alger Centre", "ar": "الجزائر الوسطى", "hasStopDesk": true },
+    { "name": "Bab Ezzouar", "ar": "باب الزوار", "hasStopDesk": true },
+    { "name": "Cheraga", "ar": "الشراقة", "hasStopDesk": true },
+    { "name": "Hydra", "ar": "حيدرة", "hasStopDesk": true },
+    { "name": "Kouba", "ar": "القبة", "hasStopDesk": true },
+    { "name": "Bir Mourad Rais", "ar": "بئر مراد رايس", "hasStopDesk": true },
+    { "name": "Rouiba", "ar": "الرويبة", "hasStopDesk": true },
+    { "name": "Draria", "ar": "الدرارية", "hasStopDesk": true },
+    { "name": "Birkhadem", "ar": "بئر خادم", "hasStopDesk": false },
+    { "name": "Reghaia", "ar": "الرغاية", "hasStopDesk": false },
+    { "name": "Hussein Dey", "ar": "حسين داي", "hasStopDesk": false }
+  ],
+  "17": [
+    { "name": "Djelfa", "ar": "الجلفة", "hasStopDesk": true },
+    { "name": "Ain Oussera", "ar": "عين وسارة", "hasStopDesk": true },
+    { "name": "Messaad", "ar": "مسعد", "hasStopDesk": true },
+    { "name": "Hassi Bahbah", "ar": "حاسي بحبح", "hasStopDesk": false }
+  ],
+  "18": [
+    { "name": "Jijel", "ar": "جيجل", "hasStopDesk": true },
+    { "name": "Taher", "ar": "الطاهير", "hasStopDesk": true },
+    { "name": "El Milia", "ar": "الميلية", "hasStopDesk": true },
+    { "name": "Texenna", "ar": "تاكسنة", "hasStopDesk": false }
+  ],
+  "19": [
+    { "name": "Setif", "ar": "سطيف", "hasStopDesk": true },
+    { "name": "El Eulma", "ar": "العلمة", "hasStopDesk": true },
+    { "name": "Ain Oulmene", "ar": "عين ولمان", "hasStopDesk": true },
+    { "name": "Bougaa", "ar": "بوقاعة", "hasStopDesk": false },
+    { "name": "Ain Arnat", "ar": "عين أرنات", "hasStopDesk": false }
+  ],
+  "20": [
+    { "name": "Saida", "ar": "سعيدة", "hasStopDesk": true },
+    { "name": "Ain El Hadjar", "ar": "عين الحجر", "hasStopDesk": false },
+    { "name": "Youb", "ar": "يوب", "hasStopDesk": false }
+  ],
+  "21": [
+    { "name": "Skikda", "ar": "سكيكدة", "hasStopDesk": true },
+    { "name": "El Harrouch", "ar": "الحروش", "hasStopDesk": true },
+    { "name": "Collo", "ar": "القل", "hasStopDesk": true },
+    { "name": "Azzaba", "ar": "عزابة", "hasStopDesk": false }
+  ],
+  "22": [
+    { "name": "Sidi Bel Abbes", "ar": "سيدي بلعباس", "hasStopDesk": true },
+    { "name": "Telagh", "ar": "تلاغ", "hasStopDesk": false },
+    { "name": "Ben Badis", "ar": "بن باديس", "hasStopDesk": false }
+  ],
+  "23": [
+    { "name": "Annaba", "ar": "عنابة", "hasStopDesk": true },
+    { "name": "El Bouni", "ar": "البوني", "hasStopDesk": true },
+    { "name": "El Hadjar", "ar": "الحجار", "hasStopDesk": true },
+    { "name": "Berrahal", "ar": "برحال", "hasStopDesk": false }
+  ],
+  "24": [
+    { "name": "Guelma", "ar": "قالمة", "hasStopDesk": true },
+    { "name": "Oued Zenati", "ar": "وادي الزناتي", "hasStopDesk": true },
+    { "name": "Bouchegouf", "ar": "بوشقوف", "hasStopDesk": false }
+  ],
+  "25": [
+    { "name": "Constantine", "ar": "قسنطينة", "hasStopDesk": true },
+    { "name": "El Khroub", "ar": "الخروب", "hasStopDesk": true },
+    { "name": "Ali Mendjeli", "ar": "علي منجلي", "hasStopDesk": true },
+    { "name": "Ain Smara", "ar": "عين سمارة", "hasStopDesk": false },
+    { "name": "Hamma Bouziane", "ar": "حامة بوزيان", "hasStopDesk": false }
+  ],
+  "26": [
+    { "name": "Medea", "ar": "المدية", "hasStopDesk": true },
+    { "name": "Berrouaghia", "ar": "البرواقية", "hasStopDesk": true },
+    { "name": "Ksar El Boukhari", "ar": "قصر البخاري", "hasStopDesk": false }
+  ],
+  "27": [
+    { "name": "Mostaganem", "ar": "مستغانم", "hasStopDesk": true },
+    { "name": "Ain Tedeles", "ar": "عين تادلس", "hasStopDesk": false },
+    { "name": "Mazagran", "ar": "مزغران", "hasStopDesk": false }
+  ],
+  "28": [
+    { "name": "M'Sila", "ar": "المسيلة", "hasStopDesk": true },
+    { "name": "Bou Saada", "ar": "بوسعادة", "hasStopDesk": true },
+    { "name": "Sidi Aissa", "ar": "سيدي عيسى", "hasStopDesk": true },
+    { "name": "Magra", "ar": "مقرة", "hasStopDesk": false }
+  ],
+  "29": [
+    { "name": "Mascara", "ar": "معسكر", "hasStopDesk": true },
+    { "name": "Sig", "ar": "سيق", "hasStopDesk": true },
+    { "name": "Mohammadia", "ar": "المحمدية", "hasStopDesk": false }
+  ],
+  "30": [
+    { "name": "Ouargla", "ar": "ورقلة", "hasStopDesk": true },
+    { "name": "Hassi Messaoud", "ar": "حاسي مسعود", "hasStopDesk": true },
+    { "name": "Rouissat", "ar": "الرويسات", "hasStopDesk": false }
+  ],
+  "31": [
+    { "name": "Oran", "ar": "وهران", "hasStopDesk": true },
+    { "name": "Bir El Djir", "ar": "بئر الجير", "hasStopDesk": true },
+    { "name": "Es Senia", "ar": "السانية", "hasStopDesk": true },
+    { "name": "Arzew", "ar": "أرزيو", "hasStopDesk": true },
+    { "name": "Ain El Turk", "ar": "عين الترك", "hasStopDesk": false },
+    { "name": "Sidi Chami", "ar": "سيدي الشحمي", "hasStopDesk": false }
+  ],
+  "32": [
+    { "name": "El Bayadh", "ar": "البيض", "hasStopDesk": true },
+    { "name": "Bougtob", "ar": "بوقطب", "hasStopDesk": false }
+  ],
+  "33": [
+    { "name": "Illizi", "ar": "إليزي", "hasStopDesk": true },
+    { "name": "In Amenas", "ar": "عين أمناس", "hasStopDesk": false }
+  ],
+  "34": [
+    { "name": "Bordj Bou Arreridj", "ar": "برج بوعريريج", "hasStopDesk": true },
+    { "name": "Ras El Oued", "ar": "رأس الوادي", "hasStopDesk": true },
+    { "name": "El Achir", "ar": "الأشير", "hasStopDesk": false },
+    { "name": "Mansourah", "ar": "المنصورة", "hasStopDesk": false },
+    { "name": "Bordj Ghedir", "ar": "برج الغدير", "hasStopDesk": false },
+    { "name": "Medjana", "ar": "مجانة", "hasStopDesk": false },
+    { "name": "Bir Kasdali", "ar": "بئر قاصد علي", "hasStopDesk": false },
+    { "name": "El Hamadia", "ar": "الحمادية", "hasStopDesk": false }
+  ],
+  "35": [
+    { "name": "Boumerdes", "ar": "بومرداس", "hasStopDesk": true },
+    { "name": "Boudouaou", "ar": "بودواو", "hasStopDesk": true },
+    { "name": "Bordj Menaiel", "ar": "برج منايل", "hasStopDesk": true },
+    { "name": "Dellys", "ar": "دلس", "hasStopDesk": false }
+  ],
+  "36": [
+    { "name": "El Tarf", "ar": "الطارف", "hasStopDesk": true },
+    { "name": "El Kala", "ar": "القالة", "hasStopDesk": true },
+    { "name": "Ben M'Hidi", "ar": "بن مهيدي", "hasStopDesk": false }
+  ],
+  "37": [
+    { "name": "Tindouf", "ar": "تندوف", "hasStopDesk": true }
+  ],
+  "38": [
+    { "name": "Tissemsilt", "ar": "تيسمسيلت", "hasStopDesk": true },
+    { "name": "Theniet El Had", "ar": "ثنية الحد", "hasStopDesk": false }
+  ],
+  "39": [
+    { "name": "El Oued", "ar": "الوادي", "hasStopDesk": true },
+    { "name": "Guemar", "ar": "قمار", "hasStopDesk": true },
+    { "name": "Robbah", "ar": "الرباح", "hasStopDesk": false }
+  ],
+  "40": [
+    { "name": "Khenchela", "ar": "خنشلة", "hasStopDesk": true },
+    { "name": "Kais", "ar": "قايس", "hasStopDesk": false },
+    { "name": "Chechar", "ar": "ششار", "hasStopDesk": false }
+  ],
+  "41": [
+    { "name": "Souk Ahras", "ar": "سوق أهراس", "hasStopDesk": true },
+    { "name": "Sedrata", "ar": "سدراتة", "hasStopDesk": false },
+    { "name": "M'Daourouch", "ar": "مداوروش", "hasStopDesk": false }
+  ],
+  "42": [
+    { "name": "Tipaza", "ar": "تيبازة", "hasStopDesk": true },
+    { "name": "Kolea", "ar": "القليعة", "hasStopDesk": true },
+    { "name": "Bou Ismail", "ar": "بواسماعيل", "hasStopDesk": true },
+    { "name": "Cherchell", "ar": "شرشال", "hasStopDesk": false }
+  ],
+  "43": [
+    { "name": "Mila", "ar": "ميلة", "hasStopDesk": true },
+    { "name": "Chelghoum Laid", "ar": "شلغوم العيد", "hasStopDesk": true },
+    { "name": "Ferdjioua", "ar": "فرجيوة", "hasStopDesk": false }
+  ],
+  "44": [
+    { "name": "Ain Defla", "ar": "عين الدفلى", "hasStopDesk": true },
+    { "name": "Khemis Miliana", "ar": "خميس مليانة", "hasStopDesk": true },
+    { "name": "Miliana", "ar": "مليانة", "hasStopDesk": false }
+  ],
+  "45": [
+    { "name": "Naama", "ar": "النعامة", "hasStopDesk": true },
+    { "name": "Mecheria", "ar": "المشرية", "hasStopDesk": true },
+    { "name": "Ain Sefra", "ar": "عين الصفراء", "hasStopDesk": true }
+  ],
+  "46": [
+    { "name": "Ain Temouchent", "ar": "عين تموشنت", "hasStopDesk": true },
+    { "name": "Hammam Bou Hadjar", "ar": "حمام بوحجر", "hasStopDesk": false },
+    { "name": "Beni Saf", "ar": "بني صاف", "hasStopDesk": false }
+  ],
+  "47": [
+    { "name": "Ghardaia", "ar": "غرداية", "hasStopDesk": true },
+    { "name": "Metlili", "ar": "متليلي", "hasStopDesk": false },
+    { "name": "Berriane", "ar": "بريان", "hasStopDesk": false }
+  ],
+  "48": [
+    { "name": "Relizane", "ar": "غليزان", "hasStopDesk": true },
+    { "name": "Oued Rhiou", "ar": "وادي ارهيو", "hasStopDesk": true },
+    { "name": "Mazouna", "ar": "مازونة", "hasStopDesk": false }
+  ],
+  "49": [
+    { "name": "Timimoun", "ar": "تيميمون", "hasStopDesk": true }
+  ],
+  "50": [
+    { "name": "Bordj Badji Mokhtar", "ar": "برج باجي مختار", "hasStopDesk": true }
+  ],
+  "51": [
+    { "name": "Ouled Djellal", "ar": "أولاد جلال", "hasStopDesk": true },
+    { "name": "Sidi Khaled", "ar": "سيدي خالد", "hasStopDesk": false }
+  ],
+  "52": [
+    { "name": "Beni Abbes", "ar": "بني عباس", "hasStopDesk": true }
+  ],
+  "53": [
+    { "name": "In Salah", "ar": "إن صالح", "hasStopDesk": true }
+  ],
+  "54": [
+    { "name": "In Guezzam", "ar": "إن قزام", "hasStopDesk": false }
+  ],
+  "55": [
+    { "name": "Touggourt", "ar": "تقرت", "hasStopDesk": true },
+    { "name": "Temacine", "ar": "تماسين", "hasStopDesk": false }
+  ],
+  "56": [
+    { "name": "Djanet", "ar": "جانت", "hasStopDesk": true }
+  ],
+  "57": [
+    { "name": "El M'Ghair", "ar": "المغير", "hasStopDesk": true },
+    { "name": "Djamaa", "ar": "جامعة", "hasStopDesk": false }
+  ],
+  "58": [
+    { "name": "El Meniaa", "ar": "المنيعة", "hasStopDesk": true }
+  ]
+}

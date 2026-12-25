@@ -7,7 +7,7 @@ export default function ThankYouPage() {
   const order = state?.order
 
   const whatsappMsg = order
-    ? `السلام عليكم دار الجلابة، أرسلت طلبية من الموقع:\nرقم الطلب: ${order.orderId}\nالموديل: #${order.modelRef} - ${order.modelName}\nالمقاس: ${order.size || '-'}${order.color ? ` | اللون: ${order.color}` : ''}\nالولاية: ${order.wilayaCode} ${order.wilayaName}\nالتوصيل: ${order.deliveryType === 'stopdesk' ? 'مكتب Stop Desk' : 'للمنزل'}\nالمجموع COD: ${order.codTotal} دج\nالاسم: ${order.customerName}\nالهاتف: ${order.phone}`
+    ? `السلام عليكم دار الجلابة، أرسلت طلبية من الموقع:\nرقم الطلب: ${order.orderId}\nالموديل: #${order.modelRef} - ${order.modelName}\nالمقاس: ${order.size || '-'}${order.color ? ` | اللون: ${order.color}` : ''}\nالولاية: ${order.wilayaCode} ${order.wilayaName}\nالتوصيل: ${order.deliveryType === 'stopdesk' ? 'مكتب Stop Desk' : 'للمنزل'}\nالمجموع COD: ${order.codTotal} DZD\nالاسم: ${order.customerName}\nالهاتف: ${order.phone}`
     : 'السلام عليكم دار الجلابة، أرسلت طلبية من الموقع وأود تأكيدها.'
 
   return (

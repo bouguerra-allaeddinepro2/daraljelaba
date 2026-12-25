@@ -13,8 +13,8 @@ export default function ImageGallery({ images = [], productName, productRef }) {
   const next = () => setActiveIdx((i) => (i + 1) % images.length)
 
   return (
-    <div className="space-y-2.5">
-      <div className="relative aspect-[4/5] md:aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#6b1d45] to-[#4f1332] border border-[#6b1d45]/10">
+    <div className="space-y-3">
+      <div className="relative aspect-[4/5] md:aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-dark)] border border-[var(--color-line)] shadow-sm">
         {current ? (
           <>
             <img
@@ -28,7 +28,7 @@ export default function ImageGallery({ images = [], productName, productRef }) {
             <button
               type="button"
               onClick={() => setLightbox(true)}
-              className="absolute bottom-3 left-3 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#24171f]/75 text-white flex items-center justify-center backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-[#24171f]"
+              className="absolute bottom-3 left-3 w-10 h-10 rounded-full bg-[#1C1518]/70 text-white flex items-center justify-center backdrop-blur-sm hover:bg-[#1C1518]/85 btn-press"
               aria-label="تكبير الصورة"
             >
               <Maximize2 className="w-4 h-4" />
@@ -36,12 +36,12 @@ export default function ImageGallery({ images = [], productName, productRef }) {
           </>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
-            <div className="w-16 h-16 rounded-3xl bg-[#b8860b]/25 border border-[#f5d78e]/40 flex items-center justify-center mb-3">
-              <Sparkles className="w-8 h-8 text-[#f5d78e]" />
+            <div className="w-16 h-16 rounded-3xl bg-[#E5C98B]/20 border border-[#E5C98B]/40 flex items-center justify-center mb-3">
+              <Sparkles className="w-8 h-8 text-[#E5C98B]" />
             </div>
-            <div className="text-lg font-extrabold text-[#f5d78e]">دار الجلابة — برج بوعريريج</div>
+            <div className="font-display text-2xl font-bold text-[#F7EFE0]">دار الجلابة</div>
             <div className="text-sm text-white/85 mt-1">{productName}</div>
-            <div className="mt-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold" dir="ltr">
+            <div className="mt-2.5 px-3.5 py-1 rounded-full bg-white/15 text-xs font-bold tabular-nums" dir="ltr">
               Ref #{productRef}
             </div>
           </div>
@@ -50,7 +50,7 @@ export default function ImageGallery({ images = [], productName, productRef }) {
         {hasImages && images.length > 1 && (
           <>
             <span
-              className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#24171f]/75 text-white text-xs font-extrabold tabular-nums backdrop-blur-sm"
+              className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#1C1518]/70 text-white text-xs font-bold tabular-nums backdrop-blur-sm"
               dir="ltr"
             >
               {safeIdx + 1} / {images.length}
@@ -58,7 +58,7 @@ export default function ImageGallery({ images = [], productName, productRef }) {
             <button
               type="button"
               onClick={prev}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-[var(--color-brand)] flex items-center justify-center shadow-md hover:bg-white btn-press"
               aria-label="الصورة السابقة"
             >
               <ChevronRight className="w-5 h-5" />
@@ -66,7 +66,7 @@ export default function ImageGallery({ images = [], productName, productRef }) {
             <button
               type="button"
               onClick={next}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-[var(--color-brand)] flex items-center justify-center shadow-md hover:bg-white btn-press"
               aria-label="الصورة التالية"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -76,15 +76,17 @@ export default function ImageGallery({ images = [], productName, productRef }) {
       </div>
 
       {hasImages && images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto hide-scrollbar">
+        <div className="flex gap-2.5 overflow-x-auto hide-scrollbar pb-1">
           {images.map((src, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setActiveIdx(idx)}
-              aria-label={`عرض الصورة ${idx + 1}`}
-              className={`w-16 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
-                idx === safeIdx ? 'border-[#6b1d45]' : 'border-transparent opacity-70 hover:opacity-100'
+              aria-label={`عرض صورة ${idx + 1}`}
+              className={`w-16 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-opacity duration-200 ${
+                idx === safeIdx
+                  ? 'border-[var(--color-accent)] opacity-100 shadow-sm'
+                  : 'border-transparent opacity-65 hover:opacity-100'
               }`}
             >
               <img
@@ -100,13 +102,13 @@ export default function ImageGallery({ images = [], productName, productRef }) {
 
       {lightbox && current && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1C1518]/92 flex items-center justify-center p-4"
           onClick={() => setLightbox(false)}
         >
           <button
             type="button"
             onClick={() => setLightbox(false)}
-            className="absolute top-4 left-4 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/20 text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute top-4 left-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center btn-press"
             aria-label="إغلاق"
           >
             <X className="w-5 h-5" />

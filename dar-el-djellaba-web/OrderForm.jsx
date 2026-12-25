@@ -4,14 +4,13 @@ import {
   User,
   Phone,
   AlertCircle,
-  AlertTriangle,
-  ArrowDown,
   Loader2,
   Search,
   ChevronDown,
   MessageCircle,
   ArrowLeft,
   X,
+  Building2,
 } from 'lucide-react'
 import { WILAYAS, WILAYA_MAP } from '../data/wilayas'
 import COMMUNES_BY_WILAYA from '../data/communes.json'
@@ -64,21 +63,6 @@ function clearDraft() {
   }
 }
 
-function FieldError({ id, message }) {
-  if (!message) return null
-  return (
-    <p
-      id={id}
-      role="alert"
-      aria-live="polite"
-      className="mt-1.5 text-xs font-bold text-[#be123c] flex items-center gap-1.5"
-    >
-      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-      <span>{message}</span>
-    </p>
-  )
-}
-
 export default function OrderForm({ product, onTotalChange }) {
   const navigate = useNavigate()
   const sizes = product.sizes?.length ? product.sizes : ['S', 'M', 'L', 'XL', 'XXL']
@@ -110,7 +94,6 @@ export default function OrderForm({ product, onTotalChange }) {
   const [address, setAddress] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  const [fieldErrors, setFieldErrors] = useState({})
 
   const communeBoxRef = useRef(null)
 
@@ -124,15 +107,6 @@ export default function OrderForm({ product, onTotalChange }) {
       : selectedWilaya.returnHomeFee
   const totalCod = (Number(product.salePrice) || 0) + deliveryFee
 
-  const clearFieldError = (key) => {
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev
-      const next = { ...prev }
-      delete next[key]
-      return next
-    })
-  }
-
   // Fetch full official communes list from our secure Vercel proxy (/api/communes)
   useEffect(() => {
     const wid = parseInt(wilayaCode, 10)
@@ -144,7 +118,12 @@ export default function OrderForm({ product, onTotalChange }) {
       const raw = localStorage.getItem(cacheKey)
       if (raw) {
         const parsed = JSON.parse(raw)
-        if (parsed?.at && Date.now() - parsed.at < 24 * 3600 * 1000 && Array.isArray(parsed.list) && parsed.list.length > 0) {
+        if (
+          parsed?.at &&
+          Date.now() - parsed.at < 24 * 3600 * 1000 &&
+          Array.isArray(parsed.list) &&
+          parsed.list.length > 0
+        ) {
           setLiveCommunes((prev) => ({ ...prev, [wilayaCode]: parsed.list }))
           return
         }
@@ -158,7 +137,12 @@ export default function OrderForm({ product, onTotalChange }) {
     fetch(`/api/communes?wilaya_id=${wid}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
-        if (!active || !payload?.ok || !Array.isArray(payload.communes) || payload.communes.length === 0) {
+        if (
+          !active ||
+          !payload?.ok ||
+          !Array.isArray(payload.communes) ||
+          payload.communes.length === 0
+        ) {
           return
         }
         const staticAr = Object.fromEntries(
@@ -191,8 +175,8 @@ export default function OrderForm({ product, onTotalChange }) {
     }
   }, [wilayaCode, liveCommunes])
 
-  // Always show ALL communes of the selected wilaya, with Stop Desk offices sorted first
-  const availableCommunes = useMemo(() => {
+  // Full list of communes for this wilaya
+  const allCommunesForWilaya = useMemo(() => {
     const list = liveCommunes[wilayaCode] || COMMUNES_BY_WILAYA[wilayaCode] || []
     return list
       .map((c) => ({
@@ -201,6 +185,19 @@ export default function OrderForm({ product, onTotalChange }) {
       }))
       .sort((a, b) => Number(Boolean(b.hasStopDesk)) - Number(Boolean(a.hasStopDesk)))
   }, [wilayaCode, liveCommunes])
+
+  // Only communes with an Anderson Stop Desk office
+  const stopDeskCommunes = useMemo(
+    () => allCommunesForWilaya.filter((c) => Boolean(c.hasStopDesk)),
+    [allCommunesForWilaya]
+  )
+
+  // Strictly filter by Stop Desk when deliveryType === 'stopdesk'
+  const availableCommunes = useMemo(() => {
+    return deliveryType === 'stopdesk' ? stopDeskCommunes : allCommunesForWilaya
+  }, [deliveryType, stopDeskCommunes, allCommunesForWilaya])
+
+  const noStopDeskInWilaya = deliveryType === 'stopdesk' && stopDeskCommunes.length === 0
 
   const filteredCommunes = useMemo(() => {
     const raw = communeSearch.trim()
@@ -219,18 +216,34 @@ export default function OrderForm({ product, onTotalChange }) {
   const selectedCommuneObj = useMemo(() => {
     const found = availableCommunes.find((c) => c.name === commune)
     if (found) return found
-    if (commune) return { name: commune, ar: lookupCommuneAr(commune) || commune, hasStopDesk: false, isCustom: true }
-    return null
-  }, [availableCommunes, commune])
-
-  // Clear commune only if wilaya changes explicitly via handleSelectWilaya
-  useEffect(() => {
-    if (!commune) return
-    const existsInWilaya = availableCommunes.some((c) => c.name === commune)
-    if (!existsInWilaya && selectedCommuneObj && !selectedCommuneObj.isCustom) {
-      setCommune('')
+    if (commune && deliveryType === 'home') {
+      return {
+        name: commune,
+        ar: lookupCommuneAr(commune) || commune,
+        hasStopDesk: false,
+        isCustom: true,
+      }
     }
-  }, [wilayaCode, availableCommunes, commune, selectedCommuneObj])
+    return null
+  }, [availableCommunes, commune, deliveryType])
+
+  // Keep selected commune valid when switching between stopdesk/home or changing wilaya
+  useEffect(() => {
+    if (deliveryType === 'stopdesk') {
+      if (commune && !stopDeskCommunes.some((c) => c.name === commune)) {
+        // Clear non-stopdesk commune when in Stop Desk mode
+        setCommune(stopDeskCommunes.length === 1 ? stopDeskCommunes[0].name : '')
+      } else if (!commune && stopDeskCommunes.length === 1) {
+        // Handy auto-select when wilaya has only one Anderson office
+        setCommune(stopDeskCommunes[0].name)
+      }
+    } else if (commune) {
+      const existsInWilaya = allCommunesForWilaya.some((c) => c.name === commune)
+      if (!existsInWilaya && selectedCommuneObj && !selectedCommuneObj.isCustom) {
+        setCommune('')
+      }
+    }
+  }, [wilayaCode, deliveryType, stopDeskCommunes, allCommunesForWilaya, commune, selectedCommuneObj])
 
   // Notify parent page of live COD total (for mobile Sticky CTA)
   useEffect(() => {
@@ -270,17 +283,21 @@ export default function OrderForm({ product, onTotalChange }) {
     setWilayaCode(code)
     setCommuneSearch('')
     setCommune('')
-    clearFieldError('wilaya')
-    clearFieldError('commune')
   }
 
   const handleSelectDelivery = (nextType) => {
     setDeliveryType(nextType)
     setCommuneSearch('')
+    if (nextType === 'stopdesk') {
+      const currentValid = stopDeskCommunes.some((c) => c.name === commune)
+      if (!currentValid) {
+        setCommune(stopDeskCommunes.length === 1 ? stopDeskCommunes[0].name : '')
+      }
+    }
   }
 
   const restockWhatsAppUrl = buildWhatsAppUrl(
-    `السلام عليكم دار الجلابة، أعلميني من فضلك عندما يتوفر الموديل:\n${product.name}\nالرقم المرجعي: #${product.ref}`
+    `السلام عليكم دار الجلابة، قولولي كي يتوفر هاد الموديل:\n${product.name}\nرقم الموديل: #${product.ref}`
   )
 
   const handleSubmit = async (e) => {
@@ -289,57 +306,44 @@ export default function OrderForm({ product, onTotalChange }) {
     setErrorMsg('')
 
     if (soldOut) {
-      setErrorMsg('عذراً، نفذت كمية هذا الموديل حالياً.')
+      setErrorMsg('سمحيلنا، هاد الموديل خلاص من الستوك دروك.')
       return
     }
-
-    const errors = {}
+    if (!size) {
+      setErrorMsg('خيري القياس من فضلك.')
+      return
+    }
     if (firstName.trim().length < 2) {
-      errors.firstName = 'يرجى كتابة الاسم الشخصي (حرفين على الأقل).'
+      setErrorMsg('كتبي الاسم تاعك من فضلك.')
+      document.getElementById('field-first-name')?.focus()
+      return
     }
     if (lastName.trim().length < 2) {
-      errors.lastName = 'يرجى كتابة اللقب (حرفين على الأقل).'
-    }
-    if (!size) {
-      errors.size = 'يرجى اختيار المقاس.'
+      setErrorMsg('كتبي اللقب تاعك من فضلك.')
+      document.getElementById('field-last-name')?.focus()
+      return
     }
     const cleanPhone = normalizeDzPhone(phone)
     if (!isValidDzPhone(cleanPhone)) {
-      errors.phone = 'أدخلي رقم هاتف جزائري صحيح يبدأ بـ 05 أو 06 أو 07 (10 أرقام).'
+      setErrorMsg('كتبي نيميرو صحيح يبدأ بـ 05 ولا 06 ولا 07 (10 أرقام).')
+      document.getElementById('field-phone')?.focus()
+      return
     }
-    if (!WILAYA_MAP[wilayaCode]) {
-      errors.wilaya = 'يرجى اختيار الولاية.'
+    const cleanPhone2 = phone2.trim() ? normalizeDzPhone(phone2) : ''
+    if (noStopDeskInWilaya) {
+      setErrorMsg(`ما كانش مكتب Anderson في ولاية ${selectedWilaya.name} دروك، بدّلي للتوصيل للدار.`)
+      return
     }
     if (!commune) {
-      errors.commune = 'يرجى اختيار البلدية من القائمة.'
-    }
-
-    setFieldErrors(errors)
-
-    const orderKeys = [
-      { key: 'firstName', id: 'field-first-name' },
-      { key: 'lastName', id: 'field-last-name' },
-      { key: 'size', id: 'field-size-group' },
-      { key: 'phone', id: 'field-phone' },
-      { key: 'wilaya', id: 'field-wilaya' },
-      { key: 'commune', id: 'field-commune' },
-    ]
-    const firstInvalid = orderKeys.find(({ key }) => errors[key])
-    if (firstInvalid) {
-      const target = document.getElementById(firstInvalid.id)
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        if (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'BUTTON') {
-          setTimeout(() => target.focus({ preventScroll: true }), 260)
-        }
-      }
-      if (firstInvalid.key === 'commune') {
-        setCommuneOpen(true)
-      }
+      setErrorMsg(
+        deliveryType === 'stopdesk'
+          ? 'خيري بلدية فيها مكتب Anderson من القائمة.'
+          : 'خيري البلدية من القائمة.'
+      )
+      setCommuneOpen(true)
       return
     }
 
-    const cleanPhone2 = phone2.trim() ? normalizeDzPhone(phone2) : ''
     const fullCustomerName = `${firstName.trim()} ${lastName.trim()}`.trim()
 
     setSubmitting(true)
@@ -351,7 +355,7 @@ export default function OrderForm({ product, onTotalChange }) {
         wilayaCode: selectedWilaya.code,
         wilayaName: selectedWilaya.name,
         commune, // التسمية الفرنسية الرسمية لـ EcoTrack / Anderson
-        address: deliveryType === 'home' ? (address.trim() || commune) : '',
+        address: deliveryType === 'home' ? address.trim() || commune : '',
         modelRef: product.ref,
         modelName: product.name,
         size,
@@ -384,7 +388,7 @@ export default function OrderForm({ product, onTotalChange }) {
         },
       })
     } catch (err) {
-      setErrorMsg(err?.message || 'حدث خطأ أثناء إرسال الطلبية، يرجى المحاولة مجدداً.')
+      setErrorMsg(err?.message || 'صرات مشكلة كي بعثنا الكوموند، عاودي جربي من فضلك.')
     } finally {
       setSubmitting(false)
     }
@@ -393,83 +397,20 @@ export default function OrderForm({ product, onTotalChange }) {
   return (
     <form
       id="cod-order-form"
-      noValidate
       onSubmit={handleSubmit}
       onFocus={handleStartInteraction}
-      className="bg-white rounded-2xl border border-[#6b1d45]/25 shadow-sm p-4 sm:p-5 space-y-4"
+      className="bg-white rounded-2xl border border-[var(--color-brand)]/25 shadow-sm p-4 sm:p-5 space-y-4"
     >
       {/* Centered Form Title */}
-      <h2 className="text-xl font-extrabold text-[#6b1d45] text-center pt-0.5 pb-1">
+      <h2 className="font-display text-2xl font-bold text-[var(--color-brand)] text-center pt-0.5 pb-1">
         استمارة الطلب
       </h2>
 
-      {/* First Name */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-first-name" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          الاسم الشخصي <span className="text-[#be123c]">*</span>
-        </label>
-        <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.firstName ? 'border-[#be123c]' : 'border-[#d4d4d4]'
-          }`}
-        >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
-            <User className="w-4 h-4 fill-current" />
-          </span>
-          <input
-            id="field-first-name"
-            type="text"
-            autoComplete="given-name"
-            value={firstName}
-            onChange={(e) => {
-              setFirstName(e.target.value)
-              clearFieldError('firstName')
-            }}
-            aria-invalid={Boolean(fieldErrors.firstName)}
-            aria-describedby={fieldErrors.firstName ? 'err-first-name' : undefined}
-            placeholder="مثال: سارة"
-            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
-          />
-        </div>
-        <FieldError id="err-first-name" message={fieldErrors.firstName} />
-      </div>
-
-      {/* Last Name */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-last-name" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          اللقب <span className="text-[#be123c]">*</span>
-        </label>
-        <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.lastName ? 'border-[#be123c]' : 'border-[#d4d4d4]'
-          }`}
-        >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
-            <User className="w-4 h-4 fill-current" />
-          </span>
-          <input
-            id="field-last-name"
-            type="text"
-            autoComplete="family-name"
-            value={lastName}
-            onChange={(e) => {
-              setLastName(e.target.value)
-              clearFieldError('lastName')
-            }}
-            aria-invalid={Boolean(fieldErrors.lastName)}
-            aria-describedby={fieldErrors.lastName ? 'err-last-name' : undefined}
-            placeholder="مثال: بن محمد"
-            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
-          />
-        </div>
-        <FieldError id="err-last-name" message={fieldErrors.lastName} />
-      </div>
-
-      {/* Size Selector — 44x44px touch targets & gap-2 */}
-      <div id="field-size-group" className="space-y-1.5 scroll-mt-24">
+      {/* 1. Size Selector */}
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-extrabold text-[#6b1d45]">
-            اختاري المقاس <span className="text-[#be123c]">*</span>
+          <span className="text-sm font-extrabold text-[var(--color-brand)]">
+            اختاري القياس <span className="text-[var(--color-danger)]">*</span>
           </span>
           <button
             type="button"
@@ -478,10 +419,9 @@ export default function OrderForm({ product, onTotalChange }) {
                 .getElementById('size-guide-section')
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="min-h-[44px] px-2 -ml-2 rounded-xl text-xs font-bold text-[#6b1d45] hover:text-[#4f1332] hover:bg-[#f5e6ee] underline underline-offset-2 transition inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="text-xs font-bold text-[var(--color-accent-dark)] hover:text-[var(--color-brand)] underline underline-offset-2"
           >
-            <span>دليل المقاسات</span>
-            <ArrowDown className="w-3.5 h-3.5" />
+            دليل المقاسات
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -489,15 +429,11 @@ export default function OrderForm({ product, onTotalChange }) {
             <button
               key={s}
               type="button"
-              onClick={() => {
-                setSize(s)
-                clearFieldError('size')
-              }}
-              aria-pressed={size === s}
-              className={`min-w-[48px] min-h-[44px] h-11 px-3.5 rounded-xl text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+              onClick={() => setSize(s)}
+              className={`min-w-[48px] h-10 px-3.5 rounded-xl text-xs font-extrabold border btn-press ${
                 size === s
-                  ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                  : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
+                  ? 'bg-[var(--color-brand)] text-white border-[var(--color-brand)]'
+                  : 'bg-white text-[var(--color-ink)] border-[var(--color-line-strong)] hover:border-[var(--color-brand)]'
               }`}
               dir="ltr"
             >
@@ -505,24 +441,22 @@ export default function OrderForm({ product, onTotalChange }) {
             </button>
           ))}
         </div>
-        <FieldError id="err-size" message={fieldErrors.size} />
       </div>
 
-      {/* Optional Color Selector — 44px min height & gap-2 */}
+      {/* 2. Optional Color Selector */}
       {colors.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-sm font-extrabold text-[#6b1d45] block">اللون</span>
+          <span className="text-sm font-extrabold text-[var(--color-brand)] block">اللون</span>
           <div className="flex flex-wrap gap-2">
             {colors.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setColor(c)}
-                aria-pressed={color === c}
-                className={`min-h-[44px] h-11 px-4 rounded-xl text-xs font-bold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                className={`h-9 px-3.5 rounded-xl text-xs font-bold border btn-press ${
                   color === c
-                    ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                    : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
+                    ? 'bg-[var(--color-brand)] text-white border-[var(--color-brand)]'
+                    : 'bg-white text-[var(--color-ink)] border-[var(--color-line-strong)] hover:border-[var(--color-brand)]'
                 }`}
               >
                 {c}
@@ -532,79 +466,105 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       )}
 
-      {/* Primary Phone */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-phone" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          رقم الهاتف <span className="text-[#be123c]">*</span>
-        </label>
-        <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.phone ? 'border-[#be123c]' : 'border-[#d4d4d4]'
-          }`}
-        >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
-            <Phone className="w-4 h-4 fill-current" />
+      {/* 3. First Name */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block mb-1.5">
+          الاسم <span className="text-[var(--color-danger)]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[var(--color-line-strong)] bg-white overflow-hidden focus-within:border-[var(--color-brand)] focus-within:ring-2 focus-within:ring-[var(--color-brand)]/15">
+          <span className="w-11 shrink-0 bg-[var(--color-surface-warm)] border-l border-[var(--color-line-strong)] flex items-center justify-center text-[var(--color-brand)]">
+            <User className="w-4 h-4" />
+          </span>
+          <input
+            id="field-first-name"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            placeholder="مثال: سارة"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[var(--color-ink)] bg-white focus:outline-none"
+          />
+        </div>
+      </label>
+
+      {/* 4. Last Name */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block mb-1.5">
+          اللقب <span className="text-[var(--color-danger)]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[var(--color-line-strong)] bg-white overflow-hidden focus-within:border-[var(--color-brand)] focus-within:ring-2 focus-within:ring-[var(--color-brand)]/15">
+          <span className="w-11 shrink-0 bg-[var(--color-surface-warm)] border-l border-[var(--color-line-strong)] flex items-center justify-center text-[var(--color-brand)]">
+            <User className="w-4 h-4" />
+          </span>
+          <input
+            id="field-last-name"
+            required
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            placeholder="مثال: بن محمد"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[var(--color-ink)] bg-white focus:outline-none"
+          />
+        </div>
+      </label>
+
+      {/* 5. Primary Phone */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block mb-1.5">
+          رقم الهاتف <span className="text-[var(--color-danger)]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[var(--color-line-strong)] bg-white overflow-hidden focus-within:border-[var(--color-brand)] focus-within:ring-2 focus-within:ring-[var(--color-brand)]/15">
+          <span className="w-11 shrink-0 bg-[var(--color-surface-warm)] border-l border-[var(--color-line-strong)] flex items-center justify-center text-[var(--color-brand)]">
+            <Phone className="w-4 h-4" />
           </span>
           <input
             id="field-phone"
+            required
             type="tel"
             inputMode="tel"
             autoComplete="tel"
             value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value)
-              clearFieldError('phone')
-            }}
-            aria-invalid={Boolean(fieldErrors.phone)}
-            aria-describedby={fieldErrors.phone ? 'err-phone' : undefined}
+            onChange={(e) => setPhone(e.target.value)}
             placeholder="0550123456"
             dir="ltr"
-            className="flex-1 min-w-0 px-3.5 text-sm font-extrabold text-[#24171f] bg-white text-right focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 text-sm font-extrabold text-[var(--color-ink)] bg-white text-right focus:outline-none"
           />
         </div>
-        <FieldError id="err-phone" message={fieldErrors.phone} />
-      </div>
+      </label>
 
-      {/* Secondary / Confirmation Phone — clean Arabic RTL placeholder */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-phone2" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          رقم هاتف ثاني أو أكدي رقمك الأول
-        </label>
+      {/* 6. Secondary / Confirmation Phone */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block mb-1.5">
+          نيميرو ثاني (اختياري)
+        </span>
         <input
-          id="field-phone2"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
           value={phone2}
           onChange={(e) => setPhone2(e.target.value)}
-          placeholder="اختياري (مثال: 0660000000)"
-          className="w-full min-h-[44px] h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] text-right placeholder:font-normal placeholder:text-[#6c5a65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition"
+          placeholder="0660... (اختياري)"
+          dir="ltr"
+          className="w-full h-12 px-3.5 rounded-xl border border-[var(--color-line-strong)] bg-white text-sm font-bold text-[var(--color-ink)] text-right focus:outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
         />
-      </div>
+      </label>
 
-      {/* Important Notice with crisp SVG icon (no emoji) */}
-      <div className="rounded-xl bg-[#fef7e0] border border-[#b8860b]/30 px-3.5 py-2.5 flex items-start gap-2 text-right">
-        <AlertTriangle className="w-4 h-4 text-[#8a6300] shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-xs font-extrabold text-[#24171f] leading-relaxed">
-          معلومة مهمة: يتم الاتصال بكم قريباً لتأكيد الطلبية قبل الشحن.
-        </p>
-      </div>
+      {/* Important Notice */}
+      <p className="text-center text-xs sm:text-[13px] font-bold text-[var(--color-ink)] bg-[var(--color-gold-soft)] border border-[var(--color-accent)]/25 rounded-xl py-2.5 px-3 leading-relaxed">
+        معلومة مهمة: راح نعيطولك كي تجهز الكوموند تاعك باش نأكدوها قبل ما نبعثوها، ماشي دروك.
+      </p>
 
-      {/* Wilaya Select */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-wilaya" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          الولاية <span className="text-[#be123c]">*</span>
-        </label>
+      {/* 7. Wilaya Select */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block mb-1.5">
+          الولاية <span className="text-[var(--color-danger)]">*</span>
+        </span>
         <div className="relative">
           <select
             id="field-wilaya"
             value={wilayaCode}
             onChange={(e) => handleSelectWilaya(e.target.value)}
-            aria-invalid={Boolean(fieldErrors.wilaya)}
-            aria-describedby={fieldErrors.wilaya ? 'err-wilaya' : undefined}
-            className={`w-full min-h-[44px] h-12 pl-10 pr-3.5 rounded-xl border bg-white text-sm font-bold text-[#24171f] appearance-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition ${
-              fieldErrors.wilaya ? 'border-[#be123c]' : 'border-[#d4d4d4]'
-            }`}
+            className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-[var(--color-line-strong)] bg-white text-sm font-bold text-[var(--color-ink)] appearance-none focus:outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
           >
             {WILAYAS.map((w) => (
               <option key={w.code} value={w.code}>
@@ -612,265 +572,338 @@ export default function OrderForm({ product, onTotalChange }) {
               </option>
             ))}
           </select>
-          <ChevronDown className="w-4 h-4 text-[#24171f] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-[var(--color-brand)] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
         </div>
-        <FieldError id="err-wilaya" message={fieldErrors.wilaya} />
-      </div>
+      </label>
 
       {!selectedWilaya.andersonSupported && (
-        <div className="p-2.5 rounded-xl bg-[#fef3c7] text-[#8a6300] text-xs font-bold">
-          ملاحظة: سعر التوصيل لولاية {selectedWilaya.name} تقديري وسيؤكده معك فريقنا هاتفياً قبل الإرسال.
+        <div className="p-2.5 rounded-xl bg-[var(--color-gold-soft)] text-[var(--color-amber-ink)] text-xs font-bold">
+          ملاحظة: سومة التوصيل لولاية {selectedWilaya.name} تقديرية ونأكدوها معاك في التيليفون قبل ما نبعثو.
         </div>
       )}
 
-      {/* Searchable Commune Dropdown (Arabic display, official French Anderson value) */}
-      <div className="relative scroll-mt-24" ref={communeBoxRef}>
-        <label htmlFor="field-commune" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          البلدية <span className="text-[#be123c]">*</span>
-        </label>
-        <button
-          id="field-commune"
-          type="button"
-          aria-expanded={communeOpen}
-          aria-invalid={Boolean(fieldErrors.commune)}
-          aria-describedby={fieldErrors.commune ? 'err-commune' : undefined}
-          onClick={() => {
-            setCommuneOpen((v) => {
-              const next = !v
-              if (next) {
-                setTimeout(() => {
-                  communeBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                }, 60)
-              }
-              return next
-            })
-          }}
-          className={`w-full min-h-[44px] h-12 px-3.5 rounded-xl border bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition ${
-            fieldErrors.commune ? 'border-[#be123c]' : 'border-[#d4d4d4]'
-          }`}
-        >
-          <span className={selectedCommuneObj ? 'text-[#24171f] truncate' : 'text-[#6c5a65] font-normal'}>
-            {selectedCommuneObj
-              ? `${selectedCommuneObj.hasStopDesk ? '★ ' : ''}${selectedCommuneObj.ar || selectedCommuneObj.name}`
-              : loadingCommunes
-              ? 'جاري تحميل كل البلديات...'
-              : 'اختاري البلدية...'}
-          </span>
-          <ChevronDown className={`w-4 h-4 text-[#24171f] shrink-0 transition ${communeOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-        </button>
-        <FieldError id="err-commune" message={fieldErrors.commune} />
+      {/* 8. Stacked Delivery Radio Box (Moved before Commune so Stop Desk filters the communes list!) */}
+      <div className="space-y-1.5">
+        <span className="text-sm font-extrabold text-[var(--color-brand)] block">
+          طريقة التوصيل <span className="text-[var(--color-danger)]">*</span>
+        </span>
+        <div className="rounded-xl border border-[var(--color-line-strong)] divide-y divide-[var(--color-line)] overflow-hidden bg-white">
+          <button
+            type="button"
+            onClick={() => handleSelectDelivery('stopdesk')}
+            className={`w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right transition-colors ${
+              deliveryType === 'stopdesk'
+                ? 'bg-[var(--color-brand-soft)]/60'
+                : 'hover:bg-[var(--color-surface-warm)]/60'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                  deliveryType === 'stopdesk'
+                    ? 'border-[var(--color-brand)]'
+                    : 'border-[var(--color-line-strong)]'
+                }`}
+              >
+                {deliveryType === 'stopdesk' && (
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-brand)]" />
+                )}
+              </span>
+              <span className="text-sm font-bold text-[var(--color-ink)] leading-snug">
+                التوصيل لمكتب أندرسن (Stop Desk)
+              </span>
+            </span>
+            <span
+              className="text-sm font-extrabold text-[var(--color-brand)] tabular-nums shrink-0"
+              dir="ltr"
+            >
+              {formatDZD(selectedWilaya.stopdeskFee)}
+            </span>
+          </button>
 
-        {communeOpen && (
-          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#6b1d45]/30 shadow-xl overflow-hidden">
-            <div className="p-2 border-b border-[#e5e5e5] bg-[#fcfafc] relative">
-              <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-              <label htmlFor="field-commune-search" className="sr-only">
-                ابحثي عن البلدية بالعربية أو الفرنسية
-              </label>
-              <input
-                id="field-commune-search"
-                type="text"
-                autoFocus
-                value={communeSearch}
-                onChange={(e) => setCommuneSearch(e.target.value)}
-                placeholder="ابحثي بالعربية أو الفرنسية..."
-                className="w-full min-h-[44px] h-11 pr-9 pl-10 rounded-xl bg-white border border-[#d4d4d4] text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+          <button
+            type="button"
+            onClick={() => handleSelectDelivery('home')}
+            className={`w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right transition-colors ${
+              deliveryType === 'home'
+                ? 'bg-[var(--color-brand-soft)]/60'
+                : 'hover:bg-[var(--color-surface-warm)]/60'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                  deliveryType === 'home'
+                    ? 'border-[var(--color-brand)]'
+                    : 'border-[var(--color-line-strong)]'
+                }`}
+              >
+                {deliveryType === 'home' && (
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-brand)]" />
+                )}
+              </span>
+              <span className="text-sm font-bold text-[var(--color-ink)] leading-snug">
+                التوصيل للدار
+              </span>
+            </span>
+            <span
+              className="text-sm font-extrabold text-[var(--color-brand)] tabular-nums shrink-0"
+              dir="ltr"
+            >
+              {formatDZD(selectedWilaya.homeFee)}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* 9. Searchable Commune Dropdown، strictly filtered to Stop Desk offices when deliveryType === 'stopdesk' */}
+      <div className="relative space-y-1.5" ref={communeBoxRef}>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-sm font-extrabold text-[var(--color-brand)]">
+            {deliveryType === 'stopdesk' ? 'البلدية لي فيها مكتب Anderson' : 'البلدية'}{' '}
+            <span className="text-[var(--color-danger)]">*</span>
+          </span>
+          {deliveryType === 'stopdesk' && !noStopDeskInWilaya && (
+            <span className="text-[11px] font-bold text-[var(--color-accent-dark)] bg-[var(--color-gold-soft)] px-2 py-0.5 rounded-md tabular-nums">
+              {stopDeskCommunes.length} {stopDeskCommunes.length === 1 ? 'مكتب متوفر' : 'مكاتب متوفرة'}
+            </span>
+          )}
+        </div>
+
+        {deliveryType === 'stopdesk' && (
+          <p className="text-xs text-[var(--color-muted)] bg-[var(--color-surface-warm)] border border-[var(--color-line)] rounded-xl px-3 py-2 flex items-start gap-2 leading-relaxed">
+            <Building2 className="w-4 h-4 text-[var(--color-brand)] shrink-0 mt-0.5" />
+            <span>
+              الموقع والتطبيق مربوطين مباشرة مع <strong>Anderson</strong>، كي تخيري المكتب يخرجولك غير البلديات لي فيهم مكتب Anderson متوفر.
+            </span>
+          </p>
+        )}
+
+        {noStopDeskInWilaya ? (
+          <div className="p-3.5 rounded-xl bg-[var(--color-gold-soft)] border border-[var(--color-accent)]/35 space-y-2.5 text-center">
+            <p className="text-xs font-bold text-[var(--color-amber-ink)] leading-relaxed">
+              ما كانش مكتب Anderson مسجّل في ولاية {selectedWilaya.name} دروك.
+            </p>
+            <button
+              type="button"
+              onClick={() => handleSelectDelivery('home')}
+              className="h-9 px-4 rounded-xl bg-[var(--color-brand)] text-white text-xs font-bold btn-press"
+            >
+              بدّلي للتوصيل للدار
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              id="field-commune"
+              type="button"
+              onClick={() => {
+                setCommuneOpen((v) => {
+                  const next = !v
+                  if (next) {
+                    setTimeout(() => {
+                      communeBoxRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                      })
+                    }, 60)
+                  }
+                  return next
+                })
+              }}
+              className="w-full h-12 px-3.5 rounded-xl border border-[var(--color-line-strong)] bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus:outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
+            >
+              <span
+                className={
+                  selectedCommuneObj
+                    ? 'text-[var(--color-ink)] truncate'
+                    : 'text-[var(--color-muted)] font-normal'
+                }
+              >
+                {selectedCommuneObj
+                  ? `${selectedCommuneObj.ar || selectedCommuneObj.name}${
+                      deliveryType === 'stopdesk' ? ' (مكتب Anderson)' : ''
+                    }`
+                  : loadingCommunes
+                  ? 'جاري تحميل البلديات من Anderson...'
+                  : deliveryType === 'stopdesk'
+                  ? 'اختاري بلدية فيها مكتب Anderson...'
+                  : 'اختاري البلدية...'}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-[var(--color-brand)] shrink-0 transition-transform ${
+                  communeOpen ? 'rotate-180' : ''
+                }`}
               />
-              {communeSearch && (
-                <button
-                  type="button"
-                  onClick={() => setCommuneSearch('')}
-                  aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#6c5a65] hover:bg-[#f5e6ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <div className="max-h-56 overflow-y-auto divide-y divide-[#f0f0f0]">
-              {filteredCommunes.length === 0 ? (
-                <div className="p-3 text-center space-y-2">
-                  <div className="text-xs text-[#6c5a65]">
-                    هذه البلدية غير موجودة في القائمة المختصرة
-                  </div>
-                  {communeSearch.trim().length >= 2 && (
+            </button>
+
+            {communeOpen && (
+              <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[var(--color-brand)]/30 shadow-xl overflow-hidden">
+                <div className="p-2 border-b border-[var(--color-line)] bg-[var(--color-surface-warm)]/60 relative">
+                  <Search className="w-4 h-4 text-[var(--color-muted)] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={communeSearch}
+                    onChange={(e) => setCommuneSearch(e.target.value)}
+                    placeholder="ابحثي بالعربية ولا الفرنسية..."
+                    className="w-full h-9 pr-8 pl-7 rounded-xl bg-white border border-[var(--color-line-strong)] text-xs font-bold focus:outline-none focus:border-[var(--color-brand)]"
+                  />
+                  {communeSearch && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setCommune(communeSearch.trim())
-                        clearFieldError('commune')
-                        setCommuneOpen(false)
-                        setCommuneSearch('')
-                      }}
-                      className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[#6b1d45] text-white text-xs font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+                      onClick={() => setCommuneSearch('')}
+                      aria-label="مسح البحث"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
                     >
-                      + استخدام: {communeSearch.trim()}
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
-              ) : (
-                <>
-                  {filteredCommunes.map((c) => {
-                    const active = c.name === commune
-                    return (
-                      <button
-                        key={c.name}
-                        type="button"
-                        onClick={() => {
-                          setCommune(c.name)
-                          clearFieldError('commune')
-                          setCommuneOpen(false)
-                          setCommuneSearch('')
-                        }}
-                        className={`w-full min-h-[44px] px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition focus-visible:outline-none focus-visible:bg-[#f5e6ee] ${
-                          active ? 'bg-[#f5e6ee] text-[#6b1d45] font-extrabold' : 'hover:bg-[#f8f5f7] text-[#24171f] font-bold'
-                        }`}
-                      >
-                        <span className="flex items-center flex-wrap gap-1.5 w-full">
-                          {c.hasStopDesk && (
-                            <span className="text-[#8a6300] font-extrabold shrink-0">★</span>
-                          )}
-                          <span className="text-sm leading-snug">{c.ar || c.name}</span>
-                          {c.hasStopDesk && (
-                            <span className="text-xs text-[#6b1d45] font-bold bg-[#f5e6ee] px-2 py-0.5 rounded-md shrink-0">
-                              مكتب توصيل
+
+                <div className="max-h-56 overflow-y-auto divide-y divide-[var(--color-line)]/70">
+                  {filteredCommunes.length === 0 ? (
+                    <div className="p-3.5 text-center space-y-2">
+                      <div className="text-xs text-[var(--color-muted)] font-semibold">
+                        {deliveryType === 'stopdesk'
+                          ? 'ما كانش مكتب Anderson مطابق للبحث هادا في هاد الولاية.'
+                          : 'هاد البلدية ما لقيناهاش في القائمة.'}
+                      </div>
+                      {deliveryType === 'home' && communeSearch.trim().length >= 2 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCommune(communeSearch.trim())
+                            setCommuneOpen(false)
+                            setCommuneSearch('')
+                          }}
+                          className="w-full h-9 px-3 rounded-xl bg-[var(--color-brand)] text-white text-xs font-bold btn-press"
+                        >
+                          استعمل: {communeSearch.trim()}
+                        </button>
+                      )}
+                      {deliveryType === 'stopdesk' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCommuneOpen(false)
+                            handleSelectDelivery('home')
+                          }}
+                          className="w-full h-9 px-3 rounded-xl bg-[var(--color-brand-soft)] text-[var(--color-brand)] text-xs font-bold btn-press"
+                        >
+                          بدّلي للتوصيل للدار
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {filteredCommunes.map((c) => {
+                        const active = c.name === commune
+                        return (
+                          <button
+                            key={c.name}
+                            type="button"
+                            onClick={() => {
+                              setCommune(c.name)
+                              setCommuneOpen(false)
+                              setCommuneSearch('')
+                            }}
+                            className={`w-full px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition-colors ${
+                              active
+                                ? 'bg-[var(--color-brand-soft)] text-[var(--color-brand)] font-extrabold'
+                                : 'hover:bg-[var(--color-surface-warm)] text-[var(--color-ink)] font-bold'
+                            }`}
+                          >
+                            <span className="flex items-center flex-wrap gap-1.5 w-full">
+                              <span className="text-[13px] leading-snug">{c.ar || c.name}</span>
+                              {c.hasStopDesk && (
+                                <span className="text-[11px] text-[var(--color-brand)] font-bold bg-[var(--color-gold-soft)] border border-[var(--color-accent)]/25 px-1.5 py-0.5 rounded-md shrink-0">
+                                  مكتب Anderson
+                                </span>
+                              )}
                             </span>
-                          )}
-                        </span>
-                        {c.ar && (
-                          <span className="text-xs text-[#6c5a65] font-normal" dir="ltr">
-                            {c.name}
-                          </span>
+                            {c.ar && (
+                              <span
+                                className="text-[11px] text-[var(--color-muted)] font-normal"
+                                dir="ltr"
+                              >
+                                {c.name}
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                      {deliveryType === 'home' &&
+                        communeSearch.trim().length >= 2 &&
+                        !filteredCommunes.some(
+                          (c) =>
+                            c.name.toLowerCase() === communeSearch.trim().toLowerCase() ||
+                            c.ar === communeSearch.trim()
+                        ) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCommune(communeSearch.trim())
+                              setCommuneOpen(false)
+                              setCommuneSearch('')
+                            }}
+                            className="w-full px-3.5 py-2.5 text-right text-xs font-bold text-[var(--color-brand)] bg-[var(--color-surface-warm)]/60 hover:bg-[var(--color-brand-soft)]"
+                          >
+                            استعمل اسم آخر: {communeSearch.trim()}
+                          </button>
                         )}
-                      </button>
-                    )
-                  })}
-                  {communeSearch.trim().length >= 2 &&
-                    !filteredCommunes.some(
-                      (c) =>
-                        c.name.toLowerCase() === communeSearch.trim().toLowerCase() ||
-                        c.ar === communeSearch.trim()
-                    ) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCommune(communeSearch.trim())
-                          clearFieldError('commune')
-                          setCommuneOpen(false)
-                          setCommuneSearch('')
-                        }}
-                        className="w-full min-h-[44px] px-3.5 py-2.5 text-right text-xs font-extrabold text-[#6b1d45] bg-[#fcfafc] hover:bg-[#f5e6ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
-                      >
-                        + استخدام اسم آخر: {communeSearch.trim()}
-                      </button>
-                    )}
-                </>
-              )}
-            </div>
-          </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Stacked Delivery Radio Box */}
-      <div
-        role="radiogroup"
-        aria-label="طريقة التوصيل"
-        className="rounded-xl border border-[#d4d4d4] divide-y divide-[#e5e5e5] overflow-hidden bg-white"
-      >
-        <button
-          type="button"
-          role="radio"
-          aria-checked={deliveryType === 'stopdesk'}
-          onClick={() => handleSelectDelivery('stopdesk')}
-          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6b1d45]"
-        >
-          <span className="flex items-center gap-3 min-w-0">
-            <span
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                deliveryType === 'stopdesk' ? 'border-[#6b1d45]' : 'border-[#b8b8b8]'
-              }`}
-            >
-              {deliveryType === 'stopdesk' && (
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6b1d45]" />
-              )}
-            </span>
-            <span className="text-sm font-bold text-[#24171f] leading-snug">
-              التوصيل لمكتب أندرسن
-            </span>
-          </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0">
-            {formatDZD(selectedWilaya.stopdeskFee)}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="radio"
-          aria-checked={deliveryType === 'home'}
-          onClick={() => handleSelectDelivery('home')}
-          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6b1d45]"
-        >
-          <span className="flex items-center gap-3 min-w-0">
-            <span
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                deliveryType === 'home' ? 'border-[#6b1d45]' : 'border-[#b8b8b8]'
-              }`}
-            >
-              {deliveryType === 'home' && (
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6b1d45]" />
-              )}
-            </span>
-            <span className="text-sm font-bold text-[#24171f] leading-snug">
-              التوصيل للمنزل
-            </span>
-          </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0">
-            {formatDZD(selectedWilaya.homeFee)}
-          </span>
-        </button>
-      </div>
-
-      {/* Optional Address for Home Delivery (falls back to commune on submit) */}
+      {/* Optional Address for Home Delivery */}
       {deliveryType === 'home' && (
-        <div>
-          <label htmlFor="field-address" className="text-xs font-bold text-[#6c5a65] block">
-            الحي / العنوان (اختياري)
-          </label>
+        <label className="block">
+          <span className="text-xs font-bold text-[var(--color-muted)]">
+            الحي ولا العنوان (اختياري)
+          </span>
           <input
             id="field-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="الحي أو نقطة دالة قريبة (اختياري)"
-            className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#d4d4d4] text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            placeholder="مثال: حي 20 أوت، قدام المسجد (اختياري)"
+            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-white border border-[var(--color-line-strong)] text-sm font-semibold focus:outline-none focus:border-[var(--color-brand)]"
           />
-        </div>
+        </label>
       )}
 
-      {/* Light Totals Summary Box */}
-      <div className="rounded-xl bg-[#f3eef1] px-4 py-3 space-y-2 text-sm">
-        <div className="flex items-center justify-between text-[#24171f]">
-          <span className="font-bold">سعر المنتج</span>
-          <span className="font-extrabold tabular-nums">{formatDZD(product.salePrice)}</span>
+      {/* Totals Summary Box */}
+      <div className="rounded-xl bg-[var(--color-surface-warm)] border border-[var(--color-line)] px-4 py-3.5 space-y-2 text-sm">
+        <div className="flex items-center justify-between text-[var(--color-ink)]">
+          <span className="font-semibold">سعر الجلابة</span>
+          <span className="font-bold tabular-nums" dir="ltr">
+            {formatDZD(product.salePrice)}
+          </span>
         </div>
-        <div className="flex items-center justify-between text-[#24171f]">
-          <span className="font-bold">سعر التوصيل</span>
-          <span className="font-extrabold tabular-nums">{formatDZD(deliveryFee)}</span>
+        <div className="flex items-center justify-between text-[var(--color-ink)]">
+          <span className="font-semibold">
+            التوصيل ({deliveryType === 'stopdesk' ? 'مكتب Anderson' : 'للدار'})
+          </span>
+          <span className="font-bold tabular-nums" dir="ltr">
+            {formatDZD(deliveryFee)}
+          </span>
         </div>
-        <div className="pt-2 border-t border-[#6b1d45]/15 flex items-center justify-between text-base">
-          <span className="font-extrabold text-[#6b1d45]">المجموع</span>
-          <span className="font-extrabold text-[#6b1d45] tabular-nums">
+        <div className="pt-2 border-t border-[var(--color-line-strong)] flex items-center justify-between text-base">
+          <span className="font-extrabold text-[var(--color-brand)]">المجموع كي توصلك</span>
+          <span className="font-extrabold text-[var(--color-brand)] tabular-nums" dir="ltr">
             {formatDZD(totalCod)}
           </span>
         </div>
       </div>
 
-      {/* Server/Submit Error Message */}
+      {/* Error Message */}
       {errorMsg && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="p-3 rounded-xl bg-[#ffe4e6] text-[#be123c] text-xs font-bold flex items-center gap-2"
-        >
+        <div className="p-3 rounded-xl bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -882,26 +915,25 @@ export default function OrderForm({ product, onTotalChange }) {
           href={restockWhatsAppUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full min-h-[48px] h-12 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+          className="w-full h-13 rounded-xl bg-[var(--color-success)] hover:bg-[var(--color-success-dark)] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm btn-press"
         >
           <MessageCircle className="w-5 h-5" />
-          <span>أعلميني عند التوفر عبر واتساب</span>
+          <span>قولولي كي تتوفر في واتساب</span>
         </a>
       ) : (
         <div className="space-y-2.5 pt-0.5">
-          <p className="text-center text-sm font-extrabold text-[#24171f] leading-snug inline-flex items-center justify-center gap-1.5 w-full">
-            <span>يجب الضغط على اشتري الآن لإتمام عملية الشراء</span>
-            <ArrowDown className="w-4 h-4 text-[#6b1d45] shrink-0" aria-hidden="true" />
+          <p className="text-center text-sm font-bold text-[var(--color-ink)] leading-snug">
+            ضغطي على اشتري الآن باش تتأكد الكوموند تاعك
           </p>
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full min-h-[48px] h-13 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-2"
+            disabled={submitting || noStopDeskInWilaya}
+            className="w-full h-13 rounded-xl bg-[var(--color-brand)] hover:bg-[var(--color-brand-dark)] text-white text-base font-extrabold border border-[var(--color-brand-dark)] flex items-center justify-center gap-2 shadow-sm disabled:opacity-55 btn-press"
           >
             {submitting ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                <span>جاري تسجيل طلبيتك...</span>
+                <span>رانا نسجلو الكوموند تاعك...</span>
               </>
             ) : (
               <>

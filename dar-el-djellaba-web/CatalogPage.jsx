@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, X, Sparkles } from 'lucide-react'
+import { Search, X, Truck, ShieldCheck } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
 import ProductCard from '../components/ProductCard'
 import TrustStrip from '../components/TrustStrip'
@@ -24,7 +24,7 @@ export default function CatalogPage() {
         setIsDemo(demo)
       })
       .catch((err) => {
-        if (active) setErrorMsg(err?.message || 'تعذّر تحميل الكتالوج')
+        if (active) setErrorMsg(err?.message || 'ما قدرناش نحمّلو الموديلات دروك')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -56,50 +56,57 @@ export default function CatalogPage() {
   }, [products, fabricFilter, query])
 
   return (
-    <div id="catalog-top" className="max-w-6xl mx-auto px-3.5 sm:px-4 pt-3.5 pb-6 space-y-5">
-      {/* Compact editorial heading (products appear immediately above the fold) */}
-      <div className="text-center space-y-1">
-        <h1 className="text-lg sm:text-xl font-extrabold text-[#6b1d45]">
+    <div className="max-w-6xl mx-auto px-4 pt-5 pb-8 space-y-6">
+      {/* Compact boutique header so products appear immediately above the fold */}
+      <section className="text-center space-y-2 max-w-2xl mx-auto">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--color-brand)] leading-tight">
           تشكيلة دار الجلابة
         </h1>
-        <p className="text-xs text-[#6c5a65]">
-          صور حقيقية 100% • توصيل 58 ولاية • الدفع عند الاستلام مع حق المعاينة
+        <p className="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed">
+          جلابات نسائية بتصاميم جزائرية متقنة. توصيل سريع مع Anderson لـ 58 ولاية وتخلصي كي توصلك بعد ما تشوفي الكولي.
         </p>
-      </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-bold text-[var(--color-ink)]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-surface-warm)] border border-[var(--color-line)]">
+            <Truck className="w-3.5 h-3.5 text-[var(--color-brand)]" />
+            <span>ربط مباشر مع Anderson</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-surface-warm)] border border-[var(--color-line)]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-success)]" />
+            <span>تفتحي قبل ما تخلصي</span>
+          </span>
+        </div>
+      </section>
 
       {isDemo && (
-        <div className="px-4 py-2.5 rounded-2xl bg-[#fef7e0] border border-[#b8860b]/30 text-[#8a6300] text-xs font-bold text-center">
-          وضع المعاينة المحلية: أضيفي قيم <span dir="ltr">.env</span> لربط الموقع ببيانات متجرك الحية في Supabase.
+        <div className="px-4 py-2.5 rounded-2xl bg-[var(--color-gold-soft)] border border-[var(--color-accent)]/35 text-[var(--color-amber-ink)] text-xs font-bold text-center">
+          وضع المعاينة المحلية: زيدي قيم <span dir="ltr">.env</span> باش يتربط الموقع مع بيانات المحل الحية في Supabase.
         </div>
       )}
 
-      {/* Search & Fabric Filters — 44px min touch targets */}
-      <div className="space-y-2.5">
-        <div className="relative">
-          <label htmlFor="catalog-search" className="sr-only">
-            ابحثي بالمرجع أو القماش
-          </label>
-          <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Search & Fabric Filters */}
+      <div className="space-y-3">
+        <div className="relative max-w-xl mx-auto">
+          <Search className="w-4 h-4 text-[var(--color-muted)] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
-            id="catalog-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحثي بالمرجع أو القماش..."
-            className="w-full min-h-[44px] h-11 pr-11 pl-12 rounded-full bg-white border border-[#6b1d45]/20 text-sm font-bold placeholder:font-normal placeholder:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            placeholder="حوسي برقم الموديل ولا القماش..."
+            aria-label="البحث في الموديلات"
+            className="w-full h-11 pr-11 pl-10 rounded-full bg-white border border-[var(--color-line-strong)] text-sm font-semibold placeholder:font-normal placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="مسح البحث"
-              className="absolute left-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full text-[#6c5a65] hover:bg-[#f5e6ee] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[var(--color-surface-warm)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-border)] btn-press"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+        <div className="flex justify-start sm:justify-center gap-2 overflow-x-auto hide-scrollbar pb-1">
           {fabrics.map((f) => {
             const active = fabricFilter === f
             return (
@@ -107,10 +114,10 @@ export default function CatalogPage() {
                 key={f}
                 type="button"
                 onClick={() => setFabricFilter(f)}
-                className={`shrink-0 min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                className={`shrink-0 h-9 px-4 rounded-full text-xs sm:text-sm font-bold border btn-press ${
                   active
-                    ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                    : 'bg-white text-[#6c5a65] border-[#6b1d45]/20 hover:border-[#6b1d45]/45'
+                    ? 'bg-[var(--color-brand)] text-white border-[var(--color-brand)] shadow-sm'
+                    : 'bg-white text-[var(--color-muted)] border-[var(--color-line-strong)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]'
                 }`}
               >
                 {f === 'all' ? 'الكل' : f}
@@ -120,72 +127,77 @@ export default function CatalogPage() {
         </div>
       </div>
 
-      {/* Balanced Product Grid (2 cols mobile, 3 cols desktop for clean 3x3) */}
+      {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="bg-white rounded-2xl border border-[#6b1d45]/8 overflow-hidden animate-pulse">
-              <div className="aspect-[3/4] bg-[#eadde4]" />
-              <div className="p-3 space-y-2">
-                <div className="h-3 bg-[#eadde4] rounded w-1/2" />
-                <div className="h-4 bg-[#eadde4] rounded w-4/5" />
-                <div className="h-4 bg-[#eadde4] rounded w-2/5" />
-                <div className="h-11 bg-[#eadde4] rounded-full w-full" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="bg-white rounded-2xl border border-[var(--color-line)] overflow-hidden animate-pulse"
+            >
+              <div className="aspect-[3/4] bg-[var(--color-skeleton)]" />
+              <div className="p-3.5 space-y-2">
+                <div className="h-3 bg-[var(--color-skeleton)] rounded w-1/2" />
+                <div className="h-4 bg-[var(--color-skeleton)] rounded w-4/5" />
+                <div className="h-4 bg-[var(--color-skeleton)] rounded w-2/5" />
+                <div className="h-10 bg-[var(--color-skeleton)] rounded-xl w-full" />
               </div>
             </div>
           ))}
         </div>
       ) : errorMsg ? (
-        <div
-          role="alert"
-          className="card-luxury p-8 text-center text-sm font-bold text-[#be123c]"
-        >
+        <div className="card-luxury p-8 text-center text-sm font-bold text-[var(--color-danger)]">
           {errorMsg}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="card-luxury p-8 text-center text-sm text-[#6c5a65]">
-          لا توجد موديلات مطابقة للبحث حالياً.
+        <div className="card-luxury p-10 text-center space-y-2">
+          <div className="text-sm font-bold text-[var(--color-ink)]">ما كانش موديلات مطابقة للبحث دروك.</div>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('')
+              setFabricFilter('all')
+            }}
+            className="h-9 px-4 rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)] text-xs font-bold btn-press"
+          >
+            وريلي كامل الموديلات
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-          {filtered.map((product, index) => (
-            <ProductCard
-              key={product.ref}
-              product={product}
-              priority={index < 4}
-            />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+          {filtered.map((product) => (
+            <ProductCard key={product.ref} product={product} />
           ))}
         </div>
       )}
 
-      {/* Trust Strip moved BELOW the product grid */}
-      <div id="policy-section" className="pt-4 scroll-mt-24">
+      {/* Trust Strip */}
+      <div className="pt-3">
         <TrustStrip />
       </div>
 
-      {/* Brand Story / Hero moved cleanly BELOW the catalog above the Footer */}
-      <section className="rounded-3xl bg-gradient-to-l from-[#6b1d45] to-[#4f1332] text-white p-5 sm:p-7 shadow-sm border border-[#b8860b]/30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Heritage Story Banner */}
+      <section className="rounded-2xl bg-[var(--color-brand)] text-[var(--color-canvas)] p-6 sm:p-8 border border-[var(--color-accent)]/35 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-[#f5d78e] text-xs font-extrabold">
-              <Sparkles className="w-4 h-4 text-[#f5d78e]" />
-              <span>دار الجلابة — برج بوعريريج 34000</span>
+            <div className="text-xs font-bold text-[var(--color-gold-light)]">
+              دار الجلابة، برج بوعريريج 34000
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold leading-snug">
-              خبرة أكثر من 30 سنة في الخياطة والتفصيل الجزائري
+            <h2 className="font-display text-2xl sm:text-3xl font-bold leading-snug text-white">
+              أكثر من 30 سنة خبرة في الخياطة والتفصيل الجزائري
             </h2>
-            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-              النايلي • الشاوي • الوهراني • كتان مغسول ميشربش. اختاري موديلك واطلبي أونلاين بتوصيل سريع لـ 58 ولاية والدفع عند الاستلام مع حق فتح الطرد والمعاينة.
+            <p className="text-xs sm:text-sm text-[var(--color-on-dark-muted)] leading-relaxed">
+              النايلي، الشاوي، الوهراني وكتان مغسول ما يشربش. اختاري الموديل لي يعجبك واطلبيه أونلاين بتوصيل مع Anderson لـ 58 ولاية وتفتحي الكولي وتشوفيه قبل ما تخلصي.
             </p>
           </div>
           <a
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] h-11 px-5 rounded-full bg-white text-[#6b1d45] hover:bg-[#fef7e0] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0 transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d78e]"
+            className="h-11 px-5 rounded-full bg-[var(--color-gold-soft)] text-[var(--color-brand)] hover:bg-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0 btn-press"
           >
             <InstagramIcon className="w-4 h-4" />
-            <span>تابعينا على إنستغرام</span>
+            <span>تابعينا في إنستغرام</span>
           </a>
         </div>
       </section>

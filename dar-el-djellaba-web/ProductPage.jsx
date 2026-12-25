@@ -46,7 +46,7 @@ export default function ProductPage() {
     () =>
       catalog
         .filter((p) => p.ref !== product?.ref && Number(p.availableQty) > 0)
-        .slice(0, 4),
+        .slice(0, 3),
     [catalog, product]
   )
 
@@ -107,7 +107,7 @@ export default function ProductPage() {
           </h1>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6b1d45] text-white text-sm font-extrabold btn-press"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6b1d45] text-white text-sm font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة إلى المتجر</span>
@@ -125,11 +125,11 @@ export default function ProductPage() {
   )
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-5 space-y-8 pb-24 md:pb-8">
+    <div className="max-w-5xl mx-auto px-4 py-4 space-y-8 pb-24 md:pb-8">
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#6b1d45] hover:underline"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 -mr-2 rounded-xl text-xs font-extrabold text-[#6b1d45] hover:bg-[#f5e6ee] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
         >
           <ArrowRight className="w-4 h-4" />
           <span>العودة لجميع الموديلات</span>
@@ -137,12 +137,14 @@ export default function ProductPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        {/* Gallery */}
-        <ImageGallery
-          images={product.images}
-          productName={product.name}
-          productRef={product.ref}
-        />
+        {/* Sticky gallery column on desktop */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <ImageGallery
+            images={product.images}
+            productName={product.name}
+            productRef={product.ref}
+          />
+        </div>
 
         {/* Details & COD Form */}
         <div className="space-y-4">
@@ -150,23 +152,23 @@ export default function ProductPage() {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span
-                  className="px-2.5 py-0.5 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
+                  className="px-2.5 py-1 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
                   dir="ltr"
                 >
                   #{product.ref}
                 </span>
                 {product.fabric && (
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#f5e6ee] text-[#6b1d45] text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#f5e6ee] text-[#6b1d45] text-xs font-bold">
                     {product.fabric}
                   </span>
                 )}
               </div>
               <span
-                className={`px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                   soldOut
                     ? 'bg-[#e5e0e3] text-[#6c5a65]'
                     : qty <= 5
-                    ? 'bg-[#fef3c7] text-[#b45309]'
+                    ? 'bg-[#fef3c7] text-[#8a6300]'
                     : 'bg-[#dcfce7] text-[#15803d]'
                 }`}
               >
@@ -176,12 +178,12 @@ export default function ProductPage() {
 
             <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{product.name}</h1>
 
-            <div className="text-2xl font-extrabold text-[#b8860b] tabular-nums">
+            <div className="text-2xl font-extrabold text-[#8a6300] tabular-nums">
               {formatDZD(product.salePrice)}
             </div>
 
             {product.description && (
-              <p className="text-xs sm:text-sm text-[#6c5a65] leading-relaxed pt-1 border-t border-[#6b1d45]/10">
+              <p className="text-sm text-[#6c5a65] leading-relaxed pt-2 border-t border-[#6b1d45]/10">
                 {product.description}
               </p>
             )}
@@ -191,18 +193,20 @@ export default function ProductPage() {
         </div>
       </div>
 
-      <TrustStrip />
+      <div id="policy-section" className="scroll-mt-24">
+        <TrustStrip />
+      </div>
 
       {/* Full Size Guide Table */}
       <section
         id="size-guide-section"
-        className="card-luxury overflow-hidden border-[#b8860b]/25 scroll-mt-20"
+        className="card-luxury overflow-hidden border-[#b8860b]/25 scroll-mt-24"
       >
         <div className="px-4 py-3.5 bg-[#6b1d45] text-white flex items-center justify-between gap-2">
           <h2 className="text-sm sm:text-base font-extrabold">
             دليل المقاسات — بالأحرف والأرقام والوزن
           </h2>
-          <span className="text-[11px] font-bold text-[#f5e6ee] bg-white/10 px-2 py-0.5 rounded-lg">
+          <span className="text-xs font-bold text-[#f5d78e] bg-white/10 px-2.5 py-0.5 rounded-lg">
             دار الجلابة
           </span>
         </div>
@@ -236,7 +240,7 @@ export default function ProductPage() {
                   <td className="py-2.5 px-3 sm:px-4 font-bold text-[#24171f] text-center tabular-nums" dir="ltr">
                     {row.num}
                   </td>
-                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#b8860b] text-center whitespace-nowrap">
+                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#8a6300] text-center whitespace-nowrap">
                     {row.weight}
                   </td>
                 </tr>
@@ -246,7 +250,7 @@ export default function ProductPage() {
         </div>
 
         <div className="px-4 py-2.5 bg-[#f8f5f7] border-t border-[#6b1d45]/10">
-          <p className="text-[11px] sm:text-xs text-[#6c5a65] leading-relaxed">
+          <p className="text-xs text-[#6c5a65] leading-relaxed">
             المقاسات تقريبية — إذا كنتِ بين مقاسين ننصح باختيار المقاس الأكبر للراحة.
           </p>
         </div>
@@ -255,7 +259,7 @@ export default function ProductPage() {
       {related.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-base font-extrabold text-[#6b1d45]">موديلات أخرى قد تعجبك</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
             {related.map((item) => (
               <ProductCard key={item.ref} product={item} />
             ))}
@@ -270,7 +274,7 @@ export default function ProductPage() {
             href={restockWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 rounded-2xl bg-[#15803d] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press"
+            className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           >
             <MessageCircle className="w-4 h-4" />
             <span>أعلميني عند التوفر عبر واتساب</span>
@@ -278,15 +282,15 @@ export default function ProductPage() {
         ) : (
           <>
             <div className="shrink-0">
-              <div className="text-[10px] font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
-              <div className="text-base font-extrabold text-[#b8860b] tabular-nums">
+              <div className="text-xs font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
+              <div className="text-base font-extrabold text-[#8a6300] tabular-nums">
                 {formatDZD(displayTotal)}
               </div>
             </div>
             <button
               type="button"
               onClick={scrollToFirstMissingField}
-              className="flex-1 h-11 rounded-2xl bg-[#b8860b] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press"
+              className="flex-1 min-h-[44px] h-11 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>اطلبي الآن</span>

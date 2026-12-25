@@ -345,19 +345,19 @@ export default function OrderForm({ product, onTotalChange }) {
       id="cod-order-form"
       onSubmit={handleSubmit}
       onFocus={handleStartInteraction}
-      className="bg-white rounded-2xl border-2 border-[#8f5b10] shadow-sm p-4 sm:p-5 space-y-4"
+      className="bg-white rounded-2xl border border-[#6b1d45]/25 shadow-sm p-4 sm:p-5 space-y-4"
     >
       {/* Centered Form Title */}
-      <h2 className="text-xl font-extrabold text-[#8f5b10] text-center pt-0.5 pb-1">
+      <h2 className="text-xl font-extrabold text-[#6b1d45] text-center pt-0.5 pb-1">
         استمارة الطلب
       </h2>
 
       {/* First Name */}
       <label className="block">
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           الاسم الشخصي <span className="text-[#dc2626]">*</span>
         </span>
-        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#6b1d45] focus-within:ring-2 focus-within:ring-[#6b1d45]/15 transition">
           <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
             <User className="w-4 h-4 fill-current" />
           </span>
@@ -375,10 +375,10 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {/* Last Name */}
       <label className="block">
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           اللقب <span className="text-[#dc2626]">*</span>
         </span>
-        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#6b1d45] focus-within:ring-2 focus-within:ring-[#6b1d45]/15 transition">
           <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
             <User className="w-4 h-4 fill-current" />
           </span>
@@ -397,7 +397,7 @@ export default function OrderForm({ product, onTotalChange }) {
       {/* Size Selector (fast tap chips matching the clean bronze theme) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-extrabold text-[#8f5b10]">
+          <span className="text-sm font-extrabold text-[#6b1d45]">
             اختاري المقاس <span className="text-[#dc2626]">*</span>
           </span>
           <button
@@ -407,7 +407,7 @@ export default function OrderForm({ product, onTotalChange }) {
                 .getElementById('size-guide-section')
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="text-[11px] font-bold text-[#6b1d45] hover:text-[#8f5b10] underline underline-offset-2 transition"
+            className="text-[11px] font-bold text-[#6b1d45] hover:text-[#6b1d45] underline underline-offset-2 transition"
           >
             دليل المقاسات ↓
           </button>
@@ -420,8 +420,8 @@ export default function OrderForm({ product, onTotalChange }) {
               onClick={() => setSize(s)}
               className={`min-w-[48px] h-10 px-3.5 rounded-xl text-xs font-extrabold border transition btn-press ${
                 size === s
-                  ? 'bg-[#8f5b10] text-white border-[#8f5b10]'
-                  : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#8f5b10]'
+                  ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
+                  : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
               }`}
               dir="ltr"
             >
@@ -434,7 +434,7 @@ export default function OrderForm({ product, onTotalChange }) {
       {/* Optional Color Selector */}
       {colors.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-sm font-extrabold text-[#8f5b10] block">اللون</span>
+          <span className="text-sm font-extrabold text-[#6b1d45] block">اللون</span>
           <div className="flex flex-wrap gap-2">
             {colors.map((c) => (
               <button
@@ -456,10 +456,10 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {/* Primary Phone */}
       <label className="block">
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           رقم الهاتف <span className="text-[#dc2626]">*</span>
         </span>
-        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#6b1d45] focus-within:ring-2 focus-within:ring-[#6b1d45]/15 transition">
           <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
             <Phone className="w-4 h-4 fill-current" />
           </span>
@@ -480,7 +480,7 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {/* Secondary / Confirmation Phone (visible like the reference screenshot, optional on submit) */}
       <label className="block">
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           رقم هاتف ثاني أو أكدي رقمك الأول
         </span>
         <input
@@ -491,7 +491,7 @@ export default function OrderForm({ product, onTotalChange }) {
           onChange={(e) => setPhone2(e.target.value)}
           placeholder="0660... (اختياري)"
           dir="ltr"
-          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] text-right focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
+          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] text-right focus:outline-none focus:border-[#6b1d45] focus:ring-2 focus:ring-[#6b1d45]/15 transition"
         />
       </label>
 
@@ -502,7 +502,7 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {/* Wilaya Select */}
       <label className="block">
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           الولاية <span className="text-[#dc2626]">*</span>
         </span>
         <div className="relative">
@@ -510,7 +510,7 @@ export default function OrderForm({ product, onTotalChange }) {
             id="field-wilaya"
             value={wilayaCode}
             onChange={(e) => handleSelectWilaya(e.target.value)}
-            className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] appearance-none focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
+            className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] appearance-none focus:outline-none focus:border-[#6b1d45] focus:ring-2 focus:ring-[#6b1d45]/15 transition"
           >
             {WILAYAS.map((w) => (
               <option key={w.code} value={w.code}>
@@ -530,7 +530,7 @@ export default function OrderForm({ product, onTotalChange }) {
 
       {/* Searchable Commune Dropdown (Arabic display, official French Anderson value) */}
       <div className="relative" ref={communeBoxRef}>
-        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+        <span className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
           البلدية <span className="text-[#dc2626]">*</span>
         </span>
         <button
@@ -547,7 +547,7 @@ export default function OrderForm({ product, onTotalChange }) {
               return next
             })
           }}
-          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
+          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus:outline-none focus:border-[#6b1d45] focus:ring-2 focus:ring-[#6b1d45]/15 transition"
         >
           <span className={selectedCommuneObj ? 'text-[#24171f] truncate' : 'text-[#8e7d87] font-normal'}>
             {selectedCommuneObj
@@ -560,7 +560,7 @@ export default function OrderForm({ product, onTotalChange }) {
         </button>
 
         {communeOpen && (
-          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#8f5b10]/30 shadow-xl overflow-hidden">
+          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#6b1d45]/30 shadow-xl overflow-hidden">
             <div className="p-2 border-b border-[#e5e5e5] bg-[#fcfafc] relative">
               <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2" />
               <input
@@ -569,7 +569,7 @@ export default function OrderForm({ product, onTotalChange }) {
                 value={communeSearch}
                 onChange={(e) => setCommuneSearch(e.target.value)}
                 placeholder="ابحثي بالعربية أو الفرنسية..."
-                className="w-full h-9 pr-8 pl-7 rounded-xl bg-white border border-[#d4d4d4] text-xs font-bold focus:outline-none focus:border-[#8f5b10]"
+                className="w-full h-9 pr-8 pl-7 rounded-xl bg-white border border-[#d4d4d4] text-xs font-bold focus:outline-none focus:border-[#6b1d45]"
               />
               {communeSearch && (
                 <button
@@ -595,7 +595,7 @@ export default function OrderForm({ product, onTotalChange }) {
                         setCommuneOpen(false)
                         setCommuneSearch('')
                       }}
-                      className="w-full h-9 px-3 rounded-xl bg-[#8f5b10] text-white text-xs font-extrabold btn-press"
+                      className="w-full h-9 px-3 rounded-xl bg-[#6b1d45] text-white text-xs font-extrabold btn-press"
                     >
                       + استخدام: {communeSearch.trim()}
                     </button>
@@ -615,7 +615,7 @@ export default function OrderForm({ product, onTotalChange }) {
                           setCommuneSearch('')
                         }}
                         className={`w-full px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition ${
-                          active ? 'bg-[#fdf6ec] text-[#8f5b10] font-extrabold' : 'hover:bg-[#faf8f5] text-[#24171f] font-bold'
+                          active ? 'bg-[#f5e6ee] text-[#6b1d45] font-extrabold' : 'hover:bg-[#f8f5f7] text-[#24171f] font-bold'
                         }`}
                       >
                         <span className="flex items-center flex-wrap gap-1 w-full">
@@ -650,7 +650,7 @@ export default function OrderForm({ product, onTotalChange }) {
                           setCommuneOpen(false)
                           setCommuneSearch('')
                         }}
-                        className="w-full px-3.5 py-2.5 text-right text-xs font-extrabold text-[#8f5b10] bg-[#fcfafc] hover:bg-[#fdf6ec]"
+                        className="w-full px-3.5 py-2.5 text-right text-xs font-extrabold text-[#6b1d45] bg-[#fcfafc] hover:bg-[#f5e6ee]"
                       >
                         + استخدام اسم آخر: {communeSearch.trim()}
                       </button>
@@ -667,7 +667,7 @@ export default function OrderForm({ product, onTotalChange }) {
         <button
           type="button"
           onClick={() => handleSelectDelivery('stopdesk')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition"
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition"
         >
           <span className="flex items-center gap-3 min-w-0">
             <span
@@ -691,7 +691,7 @@ export default function OrderForm({ product, onTotalChange }) {
         <button
           type="button"
           onClick={() => handleSelectDelivery('home')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition"
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition"
         >
           <span className="flex items-center gap-3 min-w-0">
             <span
@@ -722,7 +722,7 @@ export default function OrderForm({ product, onTotalChange }) {
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="الحي أو نقطة دالة قريبة (اختياري)"
-            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#d4d4d4] text-sm font-bold focus:outline-none focus:border-[#8f5b10]"
+            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#d4d4d4] text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
           />
         </label>
       )}
@@ -772,7 +772,7 @@ export default function OrderForm({ product, onTotalChange }) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-13 rounded-xl bg-[#8f5b10] hover:bg-[#75490b] text-white text-base font-extrabold border border-[#3a2405] flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press"
+            className="w-full h-13 rounded-xl bg-[#6b1d45] hover:bg-[#4f1332] text-white text-base font-extrabold border border-[#4f1332] flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press"
           >
             {submitting ? (
               <>

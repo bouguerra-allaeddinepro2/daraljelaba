@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '../lib/router'
 import {
-  Building2,
-  Home,
-  CheckCircle2,
+  User,
+  Phone,
   AlertCircle,
   Loader2,
-  ShieldCheck,
   Search,
   ChevronDown,
   MessageCircle,
+  ArrowLeft,
   X,
 } from 'lucide-react'
 import { WILAYAS, WILAYA_MAP } from '../data/wilayas'
@@ -69,13 +68,19 @@ export default function OrderForm({ product, onTotalChange }) {
   const colors = product.colors || []
 
   const initialDraft = useMemo(() => readDraft(), [])
+  const fallbackNames = useMemo(() => {
+    const full = String(initialDraft.customerName || '').trim()
+    if (!full) return { first: '', last: '' }
+    const parts = full.split(/\s+/)
+    return { first: parts[0] || '', last: parts.slice(1).join(' ') }
+  }, [initialDraft.customerName])
 
+  const [firstName, setFirstName] = useState(initialDraft.firstName || fallbackNames.first)
+  const [lastName, setLastName] = useState(initialDraft.lastName || fallbackNames.last)
   const [size, setSize] = useState(sizes[0] || '')
   const [color, setColor] = useState(colors[0] || '')
-  const [customerName, setCustomerName] = useState(initialDraft.customerName || '')
   const [phone, setPhone] = useState(initialDraft.phone || '')
-  const [phone2, setPhone2] = useState('')
-  const [showPhone2, setShowPhone2] = useState(false)
+  const [phone2, setPhone2] = useState(initialDraft.phone2 || '')
   const [wilayaCode, setWilayaCode] = useState(
     WILAYA_MAP[initialDraft.wilayaCode] ? initialDraft.wilayaCode : '34'
   )
@@ -187,7 +192,7 @@ export default function OrderForm({ product, onTotalChange }) {
   const selectedCommuneObj = useMemo(() => {
     const found = availableCommunes.find((c) => c.name === commune)
     if (found) return found
-    if (commune) return { name: commune, ar: commune, hasStopDesk: false, isCustom: true }
+    if (commune) return { name: commune, ar: lookupCommuneAr(commune) || commune, hasStopDesk: false, isCustom: true }
     return null
   }, [availableCommunes, commune])
 
@@ -208,12 +213,15 @@ export default function OrderForm({ product, onTotalChange }) {
   // Save draft in localStorage
   useEffect(() => {
     writeDraft({
-      customerName,
+      firstName,
+      lastName,
+      customerName: `${firstName} ${lastName}`.trim(),
       phone,
+      phone2,
       wilayaCode,
       commune,
     })
-  }, [customerName, phone, wilayaCode, commune])
+  }, [firstName, lastName, phone, phone2, wilayaCode, commune])
 
   // Close searchable dropdown on outside click
   useEffect(() => {
@@ -255,9 +263,18 @@ export default function OrderForm({ product, onTotalChange }) {
       setErrorMsg('عذراً، نفذت كمية هذا الموديل حالياً.')
       return
     }
-    if (customerName.trim().length < 2) {
-      setErrorMsg('يرجى كتابة الاسم الكامل.')
-      document.getElementById('field-customer-name')?.focus()
+    if (firstName.trim().length < 2) {
+      setErrorMsg('يرجى كتابة الاسم الشخصي.')
+      document.getElementById('field-first-name')?.focus()
+      return
+    }
+    if (lastName.trim().length < 2) {
+      setErrorMsg('يرجى كتابة اللقب.')
+      document.getElementById('field-last-name')?.focus()
+      return
+    }
+    if (!size) {
+      setErrorMsg('يرجى اختيار المقاس.')
       return
     }
     const cleanPhone = normalizeDzPhone(phone)
@@ -266,18 +283,21 @@ export default function OrderForm({ product, onTotalChange }) {
       document.getElementById('field-phone')?.focus()
       return
     }
+    const cleanPhone2 = phone2.trim() ? normalizeDzPhone(phone2) : ''
     if (!commune) {
       setErrorMsg('يرجى اختيار البلدية من القائمة.')
       setCommuneOpen(true)
       return
     }
 
+    const fullCustomerName = `${firstName.trim()} ${lastName.trim()}`.trim()
+
     setSubmitting(true)
     try {
       const result = await submitWebOrder({
-        customerName: customerName.trim(),
+        customerName: fullCustomerName,
         phone: cleanPhone,
-        phone2: showPhone2 ? normalizeDzPhone(phone2) : '',
+        phone2: cleanPhone2,
         wilayaCode: selectedWilaya.code,
         wilayaName: selectedWilaya.name,
         commune, // التسمية الفرنسية الرسمية لـ EcoTrack / Anderson
@@ -305,7 +325,7 @@ export default function OrderForm({ product, onTotalChange }) {
         state: {
           order: {
             ...result,
-            customerName: customerName.trim(),
+            customerName: fullCustomerName,
             phone: cleanPhone,
             size,
             color,
@@ -325,20 +345,61 @@ export default function OrderForm({ product, onTotalChange }) {
       id="cod-order-form"
       onSubmit={handleSubmit}
       onFocus={handleStartInteraction}
-      className="card-luxury p-4 sm:p-5 space-y-3.5 border-[#b8860b]/35"
+      className="bg-white rounded-2xl border-2 border-[#8f5b10] shadow-sm p-4 sm:p-5 space-y-4"
     >
-      <div className="flex items-center justify-between border-b border-[#6b1d45]/10 pb-2.5">
-        <div>
-          <h2 className="text-base font-extrabold text-[#6b1d45]">اطلبي الآن — الدفع عند الاستلام</h2>
-          <p className="text-[11px] text-[#6c5a65]">املئي البيانات في أقل من 20 ثانية</p>
-        </div>
-        <ShieldCheck className="w-6 h-6 text-[#b8860b] shrink-0" />
-      </div>
+      {/* Centered Form Title */}
+      <h2 className="text-xl font-extrabold text-[#8f5b10] text-center pt-0.5 pb-1">
+        استمارة الطلب
+      </h2>
 
-      {/* Size selector */}
+      {/* First Name */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          الاسم الشخصي <span className="text-[#dc2626]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
+            <User className="w-4 h-4 fill-current" />
+          </span>
+          <input
+            id="field-first-name"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            placeholder="مثال: سارة"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
+          />
+        </div>
+      </label>
+
+      {/* Last Name */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          اللقب <span className="text-[#dc2626]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
+            <User className="w-4 h-4 fill-current" />
+          </span>
+          <input
+            id="field-last-name"
+            required
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            placeholder="مثال: بن محمد"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
+          />
+        </div>
+      </label>
+
+      {/* Size Selector (fast tap chips matching the clean bronze theme) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-[#24171f]">المقاس</span>
+          <span className="text-sm font-extrabold text-[#8f5b10]">
+            اختاري المقاس <span className="text-[#dc2626]">*</span>
+          </span>
           <button
             type="button"
             onClick={() =>
@@ -346,7 +407,7 @@ export default function OrderForm({ product, onTotalChange }) {
                 .getElementById('size-guide-section')
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="text-[11px] font-bold text-[#6b1d45] hover:text-[#b8860b] underline underline-offset-2 transition"
+            className="text-[11px] font-bold text-[#6b1d45] hover:text-[#8f5b10] underline underline-offset-2 transition"
           >
             دليل المقاسات ↓
           </button>
@@ -357,10 +418,10 @@ export default function OrderForm({ product, onTotalChange }) {
               key={s}
               type="button"
               onClick={() => setSize(s)}
-              className={`min-w-[46px] h-10 px-3 rounded-xl text-xs font-extrabold border transition btn-press ${
+              className={`min-w-[48px] h-10 px-3.5 rounded-xl text-xs font-extrabold border transition btn-press ${
                 size === s
-                  ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                  : 'bg-[#f8f5f7] text-[#24171f] border-[#6b1d45]/15'
+                  ? 'bg-[#8f5b10] text-white border-[#8f5b10]'
+                  : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#8f5b10]'
               }`}
               dir="ltr"
             >
@@ -370,20 +431,20 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       </div>
 
-      {/* Optional Color selector */}
+      {/* Optional Color Selector */}
       {colors.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-xs font-extrabold text-[#24171f]">اللون</span>
+          <span className="text-sm font-extrabold text-[#8f5b10] block">اللون</span>
           <div className="flex flex-wrap gap-2">
             {colors.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setColor(c)}
-                className={`h-9 px-3 rounded-xl text-xs font-bold border transition btn-press ${
+                className={`h-9 px-3.5 rounded-xl text-xs font-bold border transition btn-press ${
                   color === c
-                    ? 'bg-[#b8860b] text-white border-[#b8860b]'
-                    : 'bg-[#f8f5f7] text-[#24171f] border-[#6b1d45]/15'
+                    ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
+                    : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
                 }`}
               >
                 {c}
@@ -393,23 +454,15 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       )}
 
-      {/* Name & Phone (compact & comfortable for mobile) */}
-      <div className="space-y-2.5">
-        <label className="block">
-          <span className="text-xs font-bold text-[#6c5a65]">الاسم الكامل *</span>
-          <input
-            id="field-customer-name"
-            required
-            autoComplete="name"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="مثال: سارة بن محمد"
-            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
-          />
-        </label>
-
-        <label className="block">
-          <span className="text-xs font-bold text-[#6c5a65]">رقم الهاتف (05 / 06 / 07) *</span>
+      {/* Primary Phone */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          رقم الهاتف <span className="text-[#dc2626]">*</span>
+        </span>
+        <div className="flex items-stretch h-12 rounded-xl border border-[#d4d4d4] bg-white overflow-hidden focus-within:border-[#8f5b10] focus-within:ring-2 focus-within:ring-[#8f5b10]/15 transition">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]">
+            <Phone className="w-4 h-4 fill-current" />
+          </span>
           <input
             id="field-phone"
             required
@@ -419,63 +472,54 @@ export default function OrderForm({ product, onTotalChange }) {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="0550123456"
-            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-extrabold focus:outline-none focus:border-[#6b1d45]"
             dir="ltr"
+            className="flex-1 min-w-0 px-3.5 text-sm font-extrabold text-[#24171f] bg-white text-right focus:outline-none"
           />
-        </label>
+        </div>
+      </label>
 
-        {!showPhone2 ? (
-          <button
-            type="button"
-            onClick={() => setShowPhone2(true)}
-            className="text-xs font-bold text-[#6b1d45] hover:underline px-0.5"
-          >
-            + إضافة رقم هاتف ثانٍ (اختياري)
-          </button>
-        ) : (
-          <label className="block">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6c5a65]">هاتف ثانٍ (اختياري)</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPhone2(false)
-                  setPhone2('')
-                }}
-                className="text-[11px] font-bold text-[#be123c]"
-              >
-                إخفاء
-              </button>
-            </div>
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phone2}
-              onChange={(e) => setPhone2(e.target.value)}
-              placeholder="0661..."
-              className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
-              dir="ltr"
-            />
-          </label>
-        )}
-      </div>
-
-      {/* Wilaya & Delivery Type */}
+      {/* Secondary / Confirmation Phone (visible like the reference screenshot, optional on submit) */}
       <label className="block">
-        <span className="text-xs font-bold text-[#6c5a65]">الولاية (58 ولاية) *</span>
-        <select
-          id="field-wilaya"
-          value={wilayaCode}
-          onChange={(e) => handleSelectWilaya(e.target.value)}
-          className="w-full h-11 mt-1 px-3 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
-        >
-          {WILAYAS.map((w) => (
-            <option key={w.code} value={w.code}>
-              {w.code} — {w.name}
-            </option>
-          ))}
-        </select>
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          رقم هاتف ثاني أو أكدي رقمك الأول
+        </span>
+        <input
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={phone2}
+          onChange={(e) => setPhone2(e.target.value)}
+          placeholder="0660... (اختياري)"
+          dir="ltr"
+          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] text-right focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
+        />
+      </label>
+
+      {/* Important Notice */}
+      <p className="text-center text-[13px] font-extrabold text-[#24171f] leading-relaxed px-1">
+        معلومة مهمة ⚠️ : ليكن في علمكم أنه يتم الاتصال بكم عندما تجهز الطلبية وليس الآن
+      </p>
+
+      {/* Wilaya Select */}
+      <label className="block">
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          الولاية <span className="text-[#dc2626]">*</span>
+        </span>
+        <div className="relative">
+          <select
+            id="field-wilaya"
+            value={wilayaCode}
+            onChange={(e) => handleSelectWilaya(e.target.value)}
+            className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] appearance-none focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
+          >
+            {WILAYAS.map((w) => (
+              <option key={w.code} value={w.code}>
+                {w.code}- {w.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 text-[#24171f] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+        </div>
       </label>
 
       {!selectedWilaya.andersonSupported && (
@@ -484,55 +528,10 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       )}
 
-      {/* Delivery Type Cards */}
-      <div className="space-y-1.5">
-        <span className="text-xs font-extrabold text-[#24171f]">طريقة التوصيل</span>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => handleSelectDelivery('stopdesk')}
-            className={`p-3 rounded-2xl border text-right transition btn-press ${
-              deliveryType === 'stopdesk'
-                ? 'bg-[#f5e6ee] border-[#6b1d45] text-[#6b1d45]'
-                : 'bg-[#f8f5f7] border-transparent text-[#6c5a65]'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <Building2 className="w-4 h-4" />
-              <span className="text-xs font-extrabold tabular-nums">
-                {formatDZD(selectedWilaya.stopdeskFee)}
-              </span>
-            </div>
-            <div className="text-xs font-extrabold mt-1">مكتب (Stop Desk)</div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSelectDelivery('home')}
-            className={`p-3 rounded-2xl border text-right transition btn-press ${
-              deliveryType === 'home'
-                ? 'bg-[#f5e6ee] border-[#6b1d45] text-[#6b1d45]'
-                : 'bg-[#f8f5f7] border-transparent text-[#6c5a65]'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <Home className="w-4 h-4" />
-              <span className="text-xs font-extrabold tabular-nums">
-                {formatDZD(selectedWilaya.homeFee)}
-              </span>
-            </div>
-            <div className="text-xs font-extrabold mt-1">توصيل للمنزل</div>
-          </button>
-        </div>
-      </div>
-
-      {/* Searchable Commune Dropdown (Anderson / EcoTrack official French names) */}
+      {/* Searchable Commune Dropdown (Arabic display, official French Anderson value) */}
       <div className="relative" ref={communeBoxRef}>
-        <span className="text-xs font-bold text-[#6c5a65] block">
-          البلدية *
-          <span className="text-[10px] text-[#b8860b] font-bold mr-1.5">
-            (★ مكتب توصيل Stop Desk)
-          </span>
+        <span className="text-sm font-extrabold text-[#8f5b10] block mb-1.5">
+          البلدية <span className="text-[#dc2626]">*</span>
         </span>
         <button
           id="field-commune"
@@ -548,21 +547,21 @@ export default function OrderForm({ product, onTotalChange }) {
               return next
             })
           }}
-          className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold flex items-center justify-between gap-2 text-right focus:outline-none focus:border-[#6b1d45]"
+          className="w-full h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus:outline-none focus:border-[#8f5b10] focus:ring-2 focus:ring-[#8f5b10]/15 transition"
         >
           <span className={selectedCommuneObj ? 'text-[#24171f] truncate' : 'text-[#8e7d87] font-normal'}>
             {selectedCommuneObj
-              ? `${selectedCommuneObj.hasStopDesk ? '★ ' : ''}${selectedCommuneObj.ar ? `${selectedCommuneObj.ar} — ` : ''}${selectedCommuneObj.name}${selectedCommuneObj.hasStopDesk ? ' (مكتب توصيل)' : ''}`
+              ? `${selectedCommuneObj.hasStopDesk ? '★ ' : ''}${selectedCommuneObj.ar || selectedCommuneObj.name}`
               : loadingCommunes
               ? 'جاري تحميل كل البلديات...'
               : 'اختاري البلدية...'}
           </span>
-          <ChevronDown className={`w-4 h-4 text-[#6c5a65] shrink-0 transition ${communeOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-4 h-4 text-[#24171f] shrink-0 transition ${communeOpen ? 'rotate-180' : ''}`} />
         </button>
 
         {communeOpen && (
-          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#6b1d45]/20 shadow-xl overflow-hidden">
-            <div className="p-2 border-b border-[#6b1d45]/10 bg-[#fcfafc] relative">
+          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#8f5b10]/30 shadow-xl overflow-hidden">
+            <div className="p-2 border-b border-[#e5e5e5] bg-[#fcfafc] relative">
               <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -570,7 +569,7 @@ export default function OrderForm({ product, onTotalChange }) {
                 value={communeSearch}
                 onChange={(e) => setCommuneSearch(e.target.value)}
                 placeholder="ابحثي بالعربية أو الفرنسية..."
-                className="w-full h-9 pr-8 pl-7 rounded-xl bg-white border border-[#6b1d45]/15 text-xs font-bold focus:outline-none focus:border-[#6b1d45]"
+                className="w-full h-9 pr-8 pl-7 rounded-xl bg-white border border-[#d4d4d4] text-xs font-bold focus:outline-none focus:border-[#8f5b10]"
               />
               {communeSearch && (
                 <button
@@ -582,7 +581,7 @@ export default function OrderForm({ product, onTotalChange }) {
                 </button>
               )}
             </div>
-            <div className="max-h-56 overflow-y-auto divide-y divide-[#6b1d45]/6">
+            <div className="max-h-56 overflow-y-auto divide-y divide-[#f0f0f0]">
               {filteredCommunes.length === 0 ? (
                 <div className="p-3 text-center space-y-2">
                   <div className="text-xs text-[#6c5a65]">
@@ -596,7 +595,7 @@ export default function OrderForm({ product, onTotalChange }) {
                         setCommuneOpen(false)
                         setCommuneSearch('')
                       }}
-                      className="w-full h-9 px-3 rounded-xl bg-[#6b1d45] text-white text-xs font-extrabold btn-press"
+                      className="w-full h-9 px-3 rounded-xl bg-[#8f5b10] text-white text-xs font-extrabold btn-press"
                     >
                       + استخدام: {communeSearch.trim()}
                     </button>
@@ -616,7 +615,7 @@ export default function OrderForm({ product, onTotalChange }) {
                           setCommuneSearch('')
                         }}
                         className={`w-full px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition ${
-                          active ? 'bg-[#f5e6ee] text-[#6b1d45] font-extrabold' : 'hover:bg-[#f8f5f7] text-[#24171f] font-bold'
+                          active ? 'bg-[#fdf6ec] text-[#8f5b10] font-extrabold' : 'hover:bg-[#faf8f5] text-[#24171f] font-bold'
                         }`}
                       >
                         <span className="flex items-center flex-wrap gap-1 w-full">
@@ -651,7 +650,7 @@ export default function OrderForm({ product, onTotalChange }) {
                           setCommuneOpen(false)
                           setCommuneSearch('')
                         }}
-                        className="w-full px-3.5 py-2.5 text-right text-xs font-extrabold text-[#6b1d45] bg-[#fcfafc] hover:bg-[#f5e6ee]"
+                        className="w-full px-3.5 py-2.5 text-right text-xs font-extrabold text-[#8f5b10] bg-[#fcfafc] hover:bg-[#fdf6ec]"
                       >
                         + استخدام اسم آخر: {communeSearch.trim()}
                       </button>
@@ -663,6 +662,58 @@ export default function OrderForm({ product, onTotalChange }) {
         )}
       </div>
 
+      {/* Stacked Delivery Radio Box (matches reference screenshot exactly) */}
+      <div className="rounded-xl border border-[#d4d4d4] divide-y divide-[#e5e5e5] overflow-hidden bg-white">
+        <button
+          type="button"
+          onClick={() => handleSelectDelivery('stopdesk')}
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <span
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+                deliveryType === 'stopdesk' ? 'border-[#24171f]' : 'border-[#b8b8b8]'
+              }`}
+            >
+              {deliveryType === 'stopdesk' && (
+                <span className="w-2.5 h-2.5 rounded-full bg-[#111111]" />
+              )}
+            </span>
+            <span className="text-sm font-bold text-[#24171f] leading-snug">
+              التوصيل لمكتب أندرسن
+            </span>
+          </span>
+          <span className="text-sm font-extrabold text-[#111111] tabular-nums shrink-0" dir="ltr">
+            {formatDZD(selectedWilaya.stopdeskFee)}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelectDelivery('home')}
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <span
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+                deliveryType === 'home' ? 'border-[#24171f]' : 'border-[#b8b8b8]'
+              }`}
+            >
+              {deliveryType === 'home' && (
+                <span className="w-2.5 h-2.5 rounded-full bg-[#111111]" />
+              )}
+            </span>
+            <span className="text-sm font-bold text-[#24171f] leading-snug">
+              التوصيل للمنزل
+            </span>
+          </span>
+          <span className="text-sm font-extrabold text-[#111111] tabular-nums shrink-0" dir="ltr">
+            {formatDZD(selectedWilaya.homeFee)}
+          </span>
+        </button>
+      </div>
+
+      {/* Optional Address for Home Delivery (falls back to commune on submit) */}
       {deliveryType === 'home' && (
         <label className="block">
           <span className="text-xs font-bold text-[#6c5a65]">الحي / العنوان (اختياري)</span>
@@ -671,29 +722,30 @@ export default function OrderForm({ product, onTotalChange }) {
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="الحي أو نقطة دالة قريبة (اختياري)"
-            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/15 text-sm font-bold focus:outline-none focus:border-[#6b1d45]"
+            className="w-full h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#d4d4d4] text-sm font-bold focus:outline-none focus:border-[#8f5b10]"
           />
         </label>
       )}
 
-      {/* Live COD Total Summary */}
-      <div className="rounded-2xl bg-[#f8f5f7] p-3.5 space-y-1.5 text-xs border border-[#6b1d45]/10">
-        <div className="flex items-center justify-between text-[#6c5a65]">
-          <span>سعر الجلابة</span>
-          <span className="font-bold text-[#24171f] tabular-nums">{formatDZD(product.salePrice)}</span>
+      {/* Light Gray Totals Summary Box */}
+      <div className="rounded-xl bg-[#d9d9d9]/70 px-4 py-3 space-y-2 text-sm">
+        <div className="flex items-center justify-between text-[#24171f]">
+          <span className="font-bold">سعر المنتج</span>
+          <span className="font-extrabold tabular-nums">{formatDZD(product.salePrice)}</span>
         </div>
-        <div className="flex items-center justify-between text-[#6c5a65]">
-          <span>التوصيل ({selectedWilaya.name})</span>
-          <span className="font-bold text-[#24171f] tabular-nums">{formatDZD(deliveryFee)}</span>
+        <div className="flex items-center justify-between text-[#24171f]">
+          <span className="font-bold">سعر التوصيل</span>
+          <span className="font-extrabold tabular-nums">{formatDZD(deliveryFee)}</span>
         </div>
-        <div className="pt-1.5 border-t border-[#6b1d45]/12 flex items-center justify-between text-sm">
-          <span className="font-extrabold text-[#6b1d45]">المجموع عند الاستلام</span>
-          <span className="text-base font-extrabold text-[#b8860b] tabular-nums">
+        <div className="pt-2 border-t border-[#b8b8b8]/70 flex items-center justify-between text-base">
+          <span className="font-extrabold text-[#111111]">المجموع</span>
+          <span className="font-extrabold text-[#111111] tabular-nums">
             {formatDZD(totalCod)}
           </span>
         </div>
       </div>
 
+      {/* Error Message */}
       {errorMsg && (
         <div className="p-3 rounded-xl bg-[#ffe4e6] text-[#be123c] text-xs font-bold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -701,34 +753,40 @@ export default function OrderForm({ product, onTotalChange }) {
         </div>
       )}
 
+      {/* Helper text + Primary Buy Now Button */}
       {soldOut ? (
         <a
           href={restockWhatsAppUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full h-13 rounded-2xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press"
+          className="w-full h-13 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press"
         >
           <MessageCircle className="w-5 h-5" />
           <span>أعلميني عند التوفر عبر واتساب</span>
         </a>
       ) : (
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full h-13 rounded-2xl bg-[#b8860b] hover:bg-[#9f7308] text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-md disabled:opacity-60 btn-press"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="w-5 h-5 animate-spin" />
-              <span>جاري تسجيل طلبيتك...</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="w-5 h-5" />
-              <span>تأكيد الطلب الآن ({formatDZD(totalCod)})</span>
-            </>
-          )}
-        </button>
+        <div className="space-y-2.5 pt-0.5">
+          <p className="text-center text-sm font-extrabold text-[#111111] leading-snug">
+            يجب الضغط على اشتري الآن لإتمام عملية الشراء ⬇️
+          </p>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full h-13 rounded-xl bg-[#8f5b10] hover:bg-[#75490b] text-white text-base font-extrabold border border-[#3a2405] flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span>جاري تسجيل طلبيتك...</span>
+              </>
+            ) : (
+              <>
+                <span>اشتري الآن</span>
+                <ArrowLeft className="w-5 h-5" />
+              </>
+            )}
+          </button>
+        </div>
       )}
     </form>
   )

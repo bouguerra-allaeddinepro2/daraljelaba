@@ -61,13 +61,16 @@ export default function ProductPage() {
   const scrollToFirstMissingField = () => {
     const form = document.getElementById('cod-order-form')
     if (!form) return
-    const nameEl = document.getElementById('field-customer-name')
+    const firstEl = document.getElementById('field-first-name')
+    const lastEl = document.getElementById('field-last-name')
     const phoneEl = document.getElementById('field-phone')
     const communeBtn = document.getElementById('field-commune')
 
     let target = form
-    if (nameEl && nameEl.value.trim().length < 2) {
-      target = nameEl
+    if (firstEl && firstEl.value.trim().length < 2) {
+      target = firstEl
+    } else if (lastEl && lastEl.value.trim().length < 2) {
+      target = lastEl
     } else if (phoneEl && phoneEl.value.replace(/[^0-9]/g, '').length < 10) {
       target = phoneEl
     } else if (communeBtn && /اختاري/.test(communeBtn.textContent || '')) {

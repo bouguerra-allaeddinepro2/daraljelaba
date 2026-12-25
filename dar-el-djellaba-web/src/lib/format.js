@@ -3,7 +3,7 @@ export function formatDZD(value) {
   const formatted = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 0,
   }).format(Math.round(num))
-  return `${formatted} دج`
+  return `${formatted} DZD`
 }
 
 export function normalizeDzPhone(input) {

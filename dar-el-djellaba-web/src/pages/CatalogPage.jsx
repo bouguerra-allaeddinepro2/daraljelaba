@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X, Sparkles } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
-import { expandCatalogToVariantCards } from '../data/colorVariants'
+import { getNormalizedVariants } from '../data/colorVariants'
 import ProductCard from '../components/ProductCard'
 import TrustStrip from '../components/TrustStrip'
 import InstagramIcon from '../components/InstagramIcon'
@@ -43,18 +43,19 @@ export default function CatalogPage() {
     return ['all', ...Array.from(set)]
   }, [products])
 
-  const variantCards = useMemo(() => {
-    const allCards = expandCatalogToVariantCards(products)
+  const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return allCards.filter((card) => {
-      const p = card.product
+    return products.filter((p) => {
       if (fabricFilter !== 'all' && (p.fabric || '').trim() !== fabricFilter) return false
       if (!q) return true
+      const variantNames = getNormalizedVariants(p)
+        .map((v) => String(v.name || '').toLowerCase())
+        .join(' ')
       return (
         String(p.ref).toLowerCase().includes(q) ||
-        String(card.displayName).toLowerCase().includes(q) ||
+        String(p.name).toLowerCase().includes(q) ||
         String(p.fabric || '').toLowerCase().includes(q) ||
-        String(card.variant?.name || '').toLowerCase().includes(q)
+        variantNames.includes(q)
       )
     })
   }, [products, fabricFilter, query])
@@ -146,17 +147,16 @@ export default function CatalogPage() {
         >
           {errorMsg}
         </div>
-      ) : variantCards.length === 0 ? (
+      ) : filteredProducts.length === 0 ? (
         <div className="card-luxury p-8 text-center text-sm text-[#6c5a65]">
           لا توجد موديلات مطابقة للبحث حالياً.
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-          {variantCards.map((card, index) => (
+          {filteredProducts.map((product, index) => (
             <ProductCard
-              key={card.cardKey}
-              product={card.product}
-              variantCard={card}
+              key={product.ref}
+              product={product}
               priority={index < 4}
             />
           ))}

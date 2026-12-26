@@ -20,7 +20,8 @@ export default function ThankYouPage() {
         <div className="space-y-1.5">
           <h1 className="text-xl font-extrabold text-[#6b1d45]">تم استلام طلبيتك بنجاح!</h1>
           <p className="text-xs sm:text-sm text-[#6c5a65] leading-relaxed">
-            سيتصل بك فريق <strong>دار الجلابة</strong> هاتفياً خلال ساعات لتأكيد الطلبية قبل إرسالها عبر شركة التوصيل.
+            راح نراسلوك قريباً عبر الهاتف أو الواتساب لتأكيد طلبيتك قبل الشحن، ولا تقدري{' '}
+            <strong className="text-[#15803d]">تأكدي الطلبية من واتساب مباشرة</strong> الآن.
           </p>
         </div>
 
@@ -69,7 +70,7 @@ export default function ThankYouPage() {
             className="w-full h-12 rounded-2xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press"
           >
             <MessageCircle className="w-5 h-5" />
-            <span>تأكيد أسرع عبر واتساب</span>
+            <span>أكّدي الطلبية من واتساب مباشرة</span>
           </a>
 
           <Link

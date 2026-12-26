@@ -962,7 +962,7 @@ export default function OrderForm({
               التوصيل لمكتب أندرسن
             </span>
           </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0">
+          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0" dir="ltr">
             {formatDZD(selectedWilaya.stopdeskFee)}
           </span>
         </button>
@@ -988,7 +988,7 @@ export default function OrderForm({
               التوصيل للمنزل
             </span>
           </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0">
+          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0" dir="ltr">
             {formatDZD(selectedWilaya.homeFee)}
           </span>
         </button>
@@ -1014,15 +1014,15 @@ export default function OrderForm({
       <div className="rounded-xl bg-[#f3eef1] px-4 py-3 space-y-2 text-sm">
         <div className="flex items-center justify-between text-[#24171f]">
           <span className="font-bold">سعر المنتج</span>
-          <span className="font-extrabold tabular-nums">{formatDZD(product.salePrice)}</span>
+          <span className="font-extrabold tabular-nums" dir="ltr">{formatDZD(product.salePrice)}</span>
         </div>
         <div className="flex items-center justify-between text-[#24171f]">
           <span className="font-bold">سعر التوصيل</span>
-          <span className="font-extrabold tabular-nums">{formatDZD(deliveryFee)}</span>
+          <span className="font-extrabold tabular-nums" dir="ltr">{formatDZD(deliveryFee)}</span>
         </div>
         <div className="pt-2 border-t border-[#6b1d45]/15 flex items-center justify-between text-base">
           <span className="font-extrabold text-[#6b1d45]">المجموع</span>
-          <span className="font-extrabold text-[#6b1d45] tabular-nums">
+          <span className="font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
             {formatDZD(totalCod)}
           </span>
         </div>

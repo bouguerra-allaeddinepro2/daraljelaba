@@ -118,28 +118,31 @@ export default function ProductCard({ product, variantCard = null, priority = fa
             {formatDZD(product.salePrice)}
           </div>
 
-          {/* Dedicated variant pill badge for color_variants cards */}
-          {isVariant && activeVariant && (
-            <div className="flex items-center gap-1.5 pt-1">
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
-                  activeVariant.isOutOfStock ? 'opacity-60 line-through' : ''
-                }`}
-                style={{
-                  backgroundColor: activeVariant.hex,
-                  color: activeVariant.isLight ? '#24171f' : '#ffffff',
-                  borderColor: activeVariant.isLight ? 'rgba(36,23,31,0.28)' : activeVariant.hex,
-                }}
-              >
-                {activeVariant.name}
-              </span>
-              {activeVariant.sizes?.length > 0 && !activeVariant.isOutOfStock && (
-                <span className="text-xs text-[#6c5a65] truncate" dir="ltr">
-                  {activeVariant.sizes.slice(0, 4).join('·')}
-                </span>
-              )}
-            </div>
-          )}
+          {/* Clean Kiabi.dz-style color count line on variant cards (e.g. '3 ألوان') */}
+          {isVariant && activeVariant && (() => {
+            const totalColors = Array.isArray(product.color_variants) ? product.color_variants.length : 1
+            return (
+              <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`w-3 h-3 rounded-full shrink-0 ${
+                      activeVariant.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
+                    }`}
+                    style={{ backgroundColor: activeVariant.hex }}
+                    aria-hidden="true"
+                  />
+                  <span className={`font-bold truncate ${activeVariant.isOutOfStock ? 'line-through text-[#6c5a65]' : 'text-[#24171f]'}`}>
+                    {activeVariant.name}
+                  </span>
+                </div>
+                {totalColors > 1 && (
+                  <span className="text-xs font-semibold text-[#6c5a65] shrink-0">
+                    {totalColors === 2 ? 'لونان' : `${totalColors} ألوان`}
+                  </span>
+                )}
+              </div>
+            )
+          })()}
 
           {/* Legacy interactive color swatch dots */}
           {visibleColors.length > 0 && (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from '../lib/router'
-import { ArrowRight, ShoppingBag, MessageCircle } from 'lucide-react'
+import { ArrowRight, ShoppingBag, MessageCircle, Check } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
 import { buildWhatsAppUrl, formatDZD, formatPiecesArabic } from '../lib/format'
 import { getFirstAvailableColor } from '../data/colorSwatches'
@@ -251,6 +251,96 @@ export default function ProductPage() {
             <div className="text-2xl font-extrabold text-[#8a6300] tabular-nums">
               {formatDZD(product.salePrice)}
             </div>
+
+            {/* Kiabi.dz-style 'ألوان أخرى لنفس الموديل' thumbnail strip directly under the price */}
+            {hasVariants && (
+              <div className="pt-2.5 border-t border-[#6b1d45]/10 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-extrabold text-[#6b1d45]">
+                    ألوان أخرى لنفس الموديل
+                  </span>
+                  {activeVariant && (
+                    <span className="font-bold text-[#6c5a65]">
+                      {activeVariant.name}
+                      {activeVariant.isOutOfStock ? ' — نفد' : ` (${formatPiecesArabic(activeVariant.stock)})`}
+                    </span>
+                  )}
+                </div>
+                <div
+                  className="flex gap-2.5 overflow-x-auto hide-scrollbar pb-1"
+                  role="group"
+                  aria-label="ألوان أخرى لنفس الموديل"
+                >
+                  {variants.map((v) => {
+                    const selected = activeVariant?.name === v.name
+                    const thumb = v.images?.[0]
+                    return (
+                      <button
+                        key={v.name}
+                        type="button"
+                        onClick={() => handleColorChange(v.name)}
+                        aria-pressed={selected}
+                        aria-label={`${v.name}${v.isOutOfStock ? ' (نفد)' : ` (متوفر: ${v.stock})`}`}
+                        className={`relative shrink-0 w-[82px] rounded-2xl overflow-hidden border-2 bg-white text-center transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                          selected
+                            ? 'border-[#6b1d45] ring-2 ring-[#6b1d45]/25 shadow-sm'
+                            : 'border-[#e5dce1] hover:border-[#6b1d45]/45'
+                        } ${v.isOutOfStock ? 'opacity-65' : ''}`}
+                      >
+                        <div
+                          className="relative aspect-[3/4] w-full overflow-hidden flex items-center justify-center"
+                          style={{ backgroundColor: thumb ? '#f5eff2' : v.hex }}
+                        >
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={v.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-top"
+                            />
+                          ) : (
+                            <span
+                              className="w-8 h-8 rounded-full border-2 border-white/60 shadow-inner"
+                              style={{ backgroundColor: v.hex }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {selected && !v.isOutOfStock && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#6b1d45] text-white flex items-center justify-center shadow"
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                            </span>
+                          )}
+                          {v.isOutOfStock && (
+                            <span className="absolute inset-x-0 bottom-0 py-0.5 bg-[#24171f]/85 text-white text-xs font-extrabold">
+                              نفد
+                            </span>
+                          )}
+                        </div>
+                        <div className="px-1 py-1.5 flex items-center justify-center gap-1">
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                              v.isLight ? 'border border-[#24171f]/30' : 'border border-black/15'
+                            }`}
+                            style={{ backgroundColor: v.hex }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`text-xs font-extrabold leading-tight truncate ${
+                              v.isOutOfStock ? 'line-through text-[#6c5a65]' : 'text-[#24171f]'
+                            }`}
+                          >
+                            {v.name}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
 
             {product.description && (
               <p className="text-sm text-[#6c5a65] leading-relaxed pt-2 border-t border-[#6b1d45]/10">

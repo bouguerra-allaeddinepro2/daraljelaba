@@ -1,32 +1,50 @@
+import { useState } from 'react'
 import { Link } from '../lib/router'
 import { Sparkles } from 'lucide-react'
 import { formatDZD } from '../lib/format'
+import { parseColorToken, resolveColorImage } from '../data/colorSwatches'
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, priority = false }) {
+  const [previewColor, setPreviewColor] = useState('')
+
   const qty = Number(product.availableQty) || 0
   const soldOut = qty <= 0
   const lowStock = !soldOut && qty <= 5
-  const cover = product.images?.[0]
-  const secondImage = product.images?.[1]
+  const colors = Array.isArray(product.colors) ? product.colors : []
+  const colorImages = product.color_images || {}
 
-  const lowStockLabel = qty === 1 ? 'آخر قطعة' : `بقاو ${qty}`
+  const mappedPreview = previewColor ? resolveColorImage(colorImages, previewColor) : ''
+  const cover = mappedPreview || product.images?.[0]
+  const secondImage = !mappedPreview ? product.images?.[1] : ''
+
+  const metaParts = []
+  if (product.fabric && product.fabric.trim()) metaParts.push(product.fabric.trim())
+  if (product.ref) metaParts.push(`#${product.ref}`)
+  const metaText = metaParts.join(' • ')
+
+  const lowStockLabel = qty === 1 ? 'آخر قطعة' : `متبقي ${qty}`
+  const visibleColors = colors.slice(0, 5)
+  const extraColors = Math.max(0, colors.length - visibleColors.length)
 
   return (
     <Link
       to={`/product/${encodeURIComponent(product.ref)}`}
-      className="bg-white rounded-2xl border border-[var(--color-line)] shadow-[0_2px_12px_rgba(28,21,24,0.03)] overflow-hidden flex flex-col justify-between group btn-press hover:border-[var(--color-brand)]/35 hover:shadow-[0_8px_24px_rgba(91,22,51,0.09)]"
+      className="bg-white rounded-2xl border border-[#6b1d45]/10 shadow-[0_2px_10px_rgba(107,29,69,0.03)] overflow-hidden flex flex-col justify-between group btn-press hover:border-[#6b1d45]/25 hover:shadow-[0_6px_20px_rgba(107,29,69,0.08)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
     >
       <div>
-        {/* Clean 3:4 portrait photography */}
-        <div className="relative aspect-[3/4] bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-dark)] overflow-hidden">
+        {/* 100% Clean unobstructed portrait image */}
+        <div className="relative aspect-[3/4] bg-gradient-to-br from-[#6b1d45] to-[#4f1332] overflow-hidden">
           {cover ? (
             <>
               <img
                 src={cover}
-                alt={product.name}
-                loading="lazy"
-                className={`w-full h-full object-cover object-top transition-transform duration-500 ${
-                  secondImage ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03]'
+                alt={previewColor ? `${product.name} - ${parseColorToken(previewColor).name}` : product.name}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
+                className={`w-full h-full object-cover object-top transition duration-500 ${
+                  secondImage
+                    ? 'group-hover:opacity-0'
+                    : 'group-hover:scale-[1.03]'
                 }`}
               />
               {secondImage && (
@@ -34,70 +52,108 @@ export default function ProductCard({ product }) {
                   src={secondImage}
                   alt={product.name}
                   loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 transition duration-500"
                 />
               )}
             </>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-white">
-              <div className="w-12 h-12 rounded-2xl bg-[#E5C98B]/20 border border-[#E5C98B]/35 flex items-center justify-center mb-2.5">
-                <Sparkles className="w-6 h-6 text-[#E5C98B]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#b8860b]/25 border border-[#f5d78e]/40 flex items-center justify-center mb-2">
+                <Sparkles className="w-6 h-6 text-[#f5d78e]" />
               </div>
-              <div className="font-display text-lg font-bold text-[#F7EFE0]">دار الجلابة</div>
-              <div className="text-xs text-white/80 mt-1 tabular-nums" dir="ltr">
+              <div className="text-xs font-extrabold text-[#f5d78e]">دار الجلابة</div>
+              <div className="text-xs text-white/85 mt-1" dir="ltr">
                 #{product.ref}
               </div>
             </div>
           )}
 
-          {/* Top stock cue only when low stock */}
-          {lowStock && (
-            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/95 text-[var(--color-brand)] text-[11px] font-bold shadow-sm">
-              {lowStockLabel}
-            </span>
-          )}
-
-          {/* Sold out strip */}
+          {/* Subtle bottom overlay strip ONLY when sold out */}
           {soldOut && (
-            <div className="absolute inset-x-0 bottom-0 py-2 bg-[#1C1518]/75 backdrop-blur-sm text-center text-white text-xs font-bold">
-              خلاص الستوك
+            <div className="absolute inset-x-0 bottom-0 py-1.5 bg-[#24171f]/70 backdrop-blur-[2px] text-center text-white text-xs font-bold">
+              نفذت الكمية
             </div>
           )}
         </div>
 
-        {/* Clean boutique product details */}
-        <div className="p-3.5 pb-2 space-y-1.5 text-right">
-          <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-muted)] min-h-[18px]">
-            <span className="truncate">{product.fabric?.trim() || 'موديل جديد'}</span>
-            {product.ref && (
-              <span className="tabular-nums shrink-0" dir="ltr">
-                #{product.ref}
+        {/* Clean minimal info block — min 12px text */}
+        <div className="p-3 pb-2 space-y-1 text-right">
+          <div className="flex items-center justify-between gap-1.5 text-xs min-h-[18px]">
+            <span className="text-[#6c5a65] truncate">{metaText}</span>
+            {lowStock && (
+              <span className="text-[#6b1d45] font-bold shrink-0">
+                {lowStockLabel}
               </span>
             )}
           </div>
 
-          <h3 className="text-sm font-bold text-[var(--color-ink)] leading-snug line-clamp-1">
+          <h3 className="text-sm font-bold text-[#24171f] leading-snug line-clamp-1">
             {product.name}
           </h3>
 
-          <div
-            className="text-[15px] sm:text-base font-extrabold text-[var(--color-brand)] tabular-nums pt-0.5"
-            dir="ltr"
-          >
-            <span className="inline-block w-full text-right">{formatDZD(product.salePrice)}</span>
+          <div className="text-base font-extrabold text-[#24171f] tabular-nums pt-0.5">
+            {formatDZD(product.salePrice)}
           </div>
+
+          {/* Interactive color swatch dots (preview linked photo without leaving catalog) */}
+          {visibleColors.length > 0 && (
+            <div
+              className="flex items-center gap-1.5 pt-1"
+              aria-label="الألوان المتوفرة"
+            >
+              {visibleColors.map((rawColor) => {
+                const sw = parseColorToken(rawColor)
+                const isSelected = previewColor === rawColor
+                const hasImg = Boolean(resolveColorImage(colorImages, rawColor))
+                return (
+                  <button
+                    key={rawColor}
+                    type="button"
+                    title={sw.name}
+                    aria-label={`معاينة لون ${sw.name}`}
+                    aria-pressed={isSelected}
+                    onMouseEnter={() => {
+                      if (hasImg) setPreviewColor(rawColor)
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setPreviewColor((prev) => (prev === rawColor ? '' : rawColor))
+                    }}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                      isSelected
+                        ? 'ring-2 ring-[#6b1d45] ring-offset-1 scale-110'
+                        : 'hover:scale-110'
+                    }`}
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full block ${
+                        sw.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
+                      }`}
+                      style={{ backgroundColor: sw.hex }}
+                    />
+                  </button>
+                )
+              })}
+              {extraColors > 0 && (
+                <span className="text-xs font-bold text-[#6c5a65] tabular-nums" dir="ltr">
+                  +{extraColors}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Full-width action button */}
-      <div className="px-3.5 pb-3.5 pt-1.5">
+      {/* Full-width rounded-full CTA button — 44px min height */}
+      <div className="px-3 pb-3 pt-1">
         {soldOut ? (
-          <span className="w-full h-10 rounded-xl bg-[#EAE5DF] text-[var(--color-muted)] text-xs font-bold flex items-center justify-center">
-            خلاص الستوك
+          <span className="w-full min-h-[44px] rounded-full bg-[#eae6e8] text-[#6c5a65] text-xs font-bold flex items-center justify-center">
+            نفذت الكمية
           </span>
         ) : (
-          <span className="w-full h-10 rounded-xl bg-[var(--color-brand)] group-hover:bg-[var(--color-brand-dark)] text-white text-xs sm:text-sm font-bold flex items-center justify-center btn-press">
-            اطلبيها دروك
+          <span className="w-full min-h-[44px] rounded-full bg-[#6b1d45] group-hover:bg-[#4f1332] text-white text-xs font-extrabold flex items-center justify-center transition">
+            اطلبي الآن
           </span>
         )}
       </div>

@@ -1,101 +1,166 @@
-// خريطة الألوان الفعلية لجلابات دار الجلابة (تعرض اللون الحقيقي في الموقع ولوحة الإدارة)
+// خريطة ألوان دار الجلابة والدارجة الجزائرية — تدعم "الاسم" أو "الاسم|#HEX"
+
 export const PRESET_COLORS = [
-  { name: 'أسود', hex: '#18181B' },
-  { name: 'عنابي', hex: '#6D1A2B' },
-  { name: 'برغندي', hex: '#5B1633' },
-  { name: 'كحلي', hex: '#1E3A5F' },
-  { name: 'أخضر ملكي', hex: '#0F6B46' },
-  { name: 'زيتي', hex: '#556B2F' },
-  { name: 'بيج', hex: '#D6C2A3' },
-  { name: 'أبيض', hex: '#FFFFFF' },
-  { name: 'أبيض عاجي', hex: '#F6F1E3' },
-  { name: 'وردي', hex: '#D97B93' },
-  { name: 'رمادي', hex: '#6B7280' },
-  { name: 'بني', hex: '#6F4E37' },
-  { name: 'موف', hex: '#7E578E' },
-  { name: 'أزرق ليلي', hex: '#1B2A4A' },
-  { name: 'أحمر', hex: '#B42318' },
-  { name: 'ذهبي', hex: '#C59B27' },
-  { name: 'خردلي', hex: '#C69214' },
-  { name: 'سماوي', hex: '#6CA6CD' },
-  { name: 'تركواز', hex: '#1E8A8A' },
+  { name: 'أسود', hex: '#1c1917' },
+  { name: 'عنابي', hex: '#6b1d45' },
+  { name: 'برغندي', hex: '#6b1d45' },
+  { name: 'أبيض', hex: '#f8fafc' },
+  { name: 'أبيض عاجي', hex: '#f5f0e6' },
+  { name: 'بيج', hex: '#d6c3a5' },
+  { name: 'بني', hex: '#6b4226' },
+  { name: 'كاكاو', hex: '#523426' },
+  { name: 'كراميل', hex: '#b56d3b' },
+  { name: 'كحلي', hex: '#1e3a5f' },
+  { name: 'أزرق ليلي', hex: '#172554' },
+  { name: 'أخضر ملكي', hex: '#0f5132' },
+  { name: 'وردي', hex: '#e5989b' },
+  { name: 'موف', hex: '#7e52a0' },
+  { name: 'رمادي', hex: '#6b7280' },
+  { name: 'أحمر', hex: '#991b1b' },
+  { name: 'ذهبي', hex: '#b8860b' },
+  { name: 'خردلي', hex: '#c2920e' },
+  { name: 'سماوي', hex: '#7dd3fc' },
+  { name: 'تركواز', hex: '#0d9488' },
 ]
 
-const COLOR_LOOKUP = Object.fromEntries(
-  PRESET_COLORS.map((c) => [c.name.trim().toLowerCase(), c.hex])
-)
-
-// أسماء بديلة شائعة بالدارجة/العربية
-const EXTRA_ALIASES = {
-  'اسود': '#18181B',
-  'أخضر': '#1B7A4B',
-  'اخضر': '#1B7A4B',
-  'اخضر ملكي': '#0F6B46',
-  'أزرق': '#1D4ED8',
-  'ازرق': '#1D4ED8',
-  'أزرق ملكي': '#1D4ED8',
-  'ازرق ملكي': '#1D4ED8',
-  'ازرق ليلي': '#1B2A4A',
-  'ابيض': '#FFFFFF',
-  'ابيض عاجي': '#F6F1E3',
-  'عاجي': '#F6F1E3',
-  'كريمي': '#F3E8D2',
-  'بني داكن': '#4A3222',
-  'شوكولاتة': '#4E342E',
-  'جملي': '#B5835A',
-  'وردي ناعم': '#E9A8B8',
-  'زهري': '#DF7A9A',
-  'فوشيا': '#C2185B',
-  'بنفسجي': '#6B3FA0',
-  'باذنجاني': '#4C1D42',
-  'رصاصي': '#7A8088',
-  'فضي': '#B8BEC6',
-  'نحاسي': '#B87333',
-  'برتقالي': '#D96B27',
-  'مرجاني': '#E06D5B',
-  'أصفر': '#E3B321',
-  'اصفر': '#E3B321',
-  'نعناعي': '#7BC4A4',
-  'اخضر مائي': '#5BA8A0',
+const COLOR_HEX_MAP = {
+  // أسود
+  'أسود': '#1c1917',
+  'اسود': '#1c1917',
+  'نوار': '#1c1917',
+  'noir': '#1c1917',
+  'black': '#1c1917',
+  // عنابي / برغندي / بوردو / غرونا
+  'عنابي': '#6b1d45',
+  'برغندي': '#6b1d45',
+  'بوردو': '#6b1d45',
+  'غرونا': '#7a1c30',
+  'قرونا': '#7a1c30',
+  'bordeaux': '#6b1d45',
+  'grenat': '#7a1c30',
+  'burgundy': '#6b1d45',
+  // أبيض / عاجي / كاسي
+  'أبيض': '#f8fafc',
+  'ابيض': '#f8fafc',
+  'أبيض عاجي': '#f5f0e6',
+  'ابيض عاجي': '#f5f0e6',
+  'عاجي': '#f5f0e6',
+  'كاسي': '#f5f0e6',
+  'بلون كاسي': '#f5f0e6',
+  'blanc': '#f8fafc',
+  'ivoire': '#f5f0e6',
+  // بيج / كراميل / كاكاو / بني
+  'بيج': '#d6c3a5',
+  'beige': '#d6c3a5',
+  'بني': '#6b4226',
+  'بني داكن': '#4a2c18',
+  'مارون': '#6b4226',
+  'marron': '#6b4226',
+  'كاكاو': '#523426',
+  'cacao': '#523426',
+  'كراميل': '#b56d3b',
+  'caramel': '#b56d3b',
+  // أزرق / كحلي / بلو مارين / سماوي / تركواز / أكوا
+  'كحلي': '#1e3a5f',
+  'بلو مارين': '#1e3a5f',
+  'bleu marine': '#1e3a5f',
+  'أزرق ليلي': '#172554',
+  'ازرق ليلي': '#172554',
+  'أزرق': '#1d4ed8',
+  'ازرق': '#1d4ed8',
+  'سماوي': '#7dd3fc',
+  'أكوا': '#22d3ee',
+  'اكوا': '#22d3ee',
+  'تركواز': '#0d9488',
+  'تيركواز': '#0d9488',
+  'turquoise': '#0d9488',
+  // أخضر / بيستاش / نعناعي
+  'أخضر ملكي': '#0f5132',
+  'اخضر ملكي': '#0f5132',
+  'أخضر': '#15803d',
+  'اخضر': '#15803d',
+  'زيتوني': '#556b2f',
+  'بيستاش': '#93c572',
+  'pistache': '#93c572',
+  'نعناعي': '#6ee7b7',
+  // وردي / موف / بنفجسي
+  'وردي': '#e5989b',
+  'وردي ناعم': '#f2b5b8',
+  'روز': '#e5989b',
+  'rose': '#e5989b',
+  'موف': '#7e52a0',
+  'mauve': '#7e52a0',
+  'بنفسجي': '#6d28d9',
+  // رمادي / غري
+  'رمادي': '#6b7280',
+  'غري': '#6b7280',
+  'قري': '#6b7280',
+  'gris': '#6b7280',
+  // أحمر / ذهبي / خردلي / موطارد
+  'أحمر': '#991b1b',
+  'احمر': '#991b1b',
+  'rouge': '#991b1b',
+  'ذهبي': '#b8860b',
+  'دوري': '#b8860b',
+  'dore': '#b8860b',
+  'خردلي': '#c2920e',
+  'موطارد': '#c2920e',
+  'moutarde': '#c2920e',
 }
 
-export function getColorHex(colorName) {
-  const raw = String(colorName || '').trim()
-  if (!raw) return '#8B7B80'
+export function normalizeColorKey(raw) {
+  const base = String(raw || '').split('|')[0]
+  return base
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/['’\-_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
-  // إذا كان اللون مرفقاً بكود HEX مباشر: "الاسم|#HEX"
-  if (raw.includes('|')) {
-    const parts = raw.split('|')
-    const maybeHex = (parts[1] || '').trim()
-    if (/^#[0-9a-fA-F]{3,6}$/.test(maybeHex)) return maybeHex
+export function parseColorToken(raw) {
+  const str = String(raw || '').trim()
+  if (!str) return { raw: '', name: '', hex: '#6b1d45', isLight: false }
+  const parts = str.split('|')
+  const name = parts[0].trim()
+  const explicitHex = parts[1]?.trim()
+  let hex = ''
+  if (explicitHex && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(explicitHex)) {
+    hex = explicitHex.toLowerCase()
+  } else {
+    const key = normalizeColorKey(name)
+    hex = COLOR_HEX_MAP[name.toLowerCase()] || COLOR_HEX_MAP[key] || '#8b6f7e'
   }
-
-  // إذا كان المستخدم كتب كود HEX مباشرة
-  if (/^#[0-9a-fA-F]{3,6}$/.test(raw)) return raw
-
-  const key = raw.toLowerCase()
-  if (COLOR_LOOKUP[key]) return COLOR_LOOKUP[key]
-  if (EXTRA_ALIASES[key]) return EXTRA_ALIASES[key]
-
-  // بحث جزئي داخل الاسم (مثل: "كحلي غامق"، "وردي فاتح")
-  for (const [k, hex] of Object.entries({ ...COLOR_LOOKUP, ...EXTRA_ALIASES })) {
-    if (key.includes(k)) return hex
-  }
-
-  return '#7D6E74'
-}
-
-export function getColorDisplayName(colorName) {
-  const raw = String(colorName || '').trim()
-  return raw.includes('|') ? raw.split('|')[0].trim() : raw
-}
-
-export function isLightHex(hex) {
-  const clean = String(hex || '').replace('#', '')
-  if (clean.length !== 6) return false
-  const r = parseInt(clean.slice(0, 2), 16)
-  const g = parseInt(clean.slice(2, 4), 16)
-  const b = parseInt(clean.slice(4, 6), 16)
+  const cleanHex =
+    hex.length === 4
+      ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`
+      : hex
+  const r = parseInt(cleanHex.slice(1, 3), 16) || 0
+  const g = parseInt(cleanHex.slice(3, 5), 16) || 0
+  const b = parseInt(cleanHex.slice(5, 7), 16) || 0
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  return luminance > 0.72
+  return { raw: str, name, hex: cleanHex, isLight: luminance > 0.72 }
+}
+
+export function resolveColorImage(colorImages, color) {
+  if (!colorImages || typeof colorImages !== 'object' || !color) return ''
+  const targetRaw = String(color).trim()
+  const targetName = targetRaw.split('|')[0].trim()
+  const targetKey = normalizeColorKey(targetRaw)
+
+  if (typeof colorImages[targetRaw] === 'string' && colorImages[targetRaw]) {
+    return colorImages[targetRaw]
+  }
+  if (typeof colorImages[targetName] === 'string' && colorImages[targetName]) {
+    return colorImages[targetName]
+  }
+  for (const [k, url] of Object.entries(colorImages)) {
+    if (typeof url === 'string' && url && normalizeColorKey(k) === targetKey) {
+      return url
+    }
+  }
+  return ''
 }

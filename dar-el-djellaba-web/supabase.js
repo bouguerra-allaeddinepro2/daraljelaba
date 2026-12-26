@@ -15,7 +15,43 @@ export const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null
 
-// بيانات معاينة محلية تظهر فقط عند غياب .env لتجربة التصميم قبل الربط الحي
+// صور معاينة SVG خفيفة (تُستعمل فقط في وضع المعاينة المحلية عند غياب .env لتجربة تبديل الألوان)
+function makeDemoSvg(bgHex, accentHex, label, refCode) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${bgHex}"/>
+        <stop offset="100%" stop-color="#1f1219"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="800" fill="url(#g)"/>
+    <path d="M180 180 C180 90 300 50 300 50 C300 50 420 90 420 180 L420 650 C420 710 300 750 300 750 C300 750 180 710 180 650 Z" fill="none" stroke="${accentHex}" stroke-opacity="0.35" stroke-width="4"/>
+    <path d="M235 230 L300 285 L365 230 L395 470 L300 510 L205 470 Z" fill="none" stroke="${accentHex}" stroke-opacity="0.7" stroke-width="3.5"/>
+    <line x1="300" y1="285" x2="300" y2="495" stroke="${accentHex}" stroke-opacity="0.8" stroke-width="3"/>
+    <circle cx="300" cy="340" r="6" fill="${accentHex}"/>
+    <circle cx="300" cy="380" r="6" fill="${accentHex}"/>
+    <circle cx="300" cy="420" r="6" fill="${accentHex}"/>
+    <text x="300" y="600" text-anchor="middle" fill="#fef3c7" font-family="Cairo, sans-serif" font-size="34" font-weight="700">دار الجلابة</text>
+    <text x="300" y="650" text-anchor="middle" fill="#ffffff" fill-opacity="0.85" font-family="Cairo, sans-serif" font-size="24" font-weight="600">${label}</text>
+    <text x="300" y="695" text-anchor="middle" fill="${accentHex}" font-family="sans-serif" font-size="20" font-weight="700">#${refCode}</text>
+  </svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+const D6401_BURGUNDY = makeDemoSvg('#6b1d45', '#f5d78e', 'برغندي ملكي', '6401')
+const D6401_BLACK = makeDemoSvg('#262626', '#f5d78e', 'أسود فاخر', '6401')
+const D6401_GREEN = makeDemoSvg('#0f5132', '#f5d78e', 'أخضر ملكي', '6401')
+
+const D6658_BEIGE = makeDemoSvg('#8d7453', '#fef3c7', 'بيج دافئ', '6658')
+const D6658_BROWN = makeDemoSvg('#523426', '#f5d78e', 'بني داكن', '6658')
+
+const D6512_BURGUNDY = makeDemoSvg('#7a1c30', '#fbbf24', 'عنابي', '6512')
+const D6512_NAVY = makeDemoSvg('#172554', '#f5d78e', 'أزرق ليلي', '6512')
+
+const D6104_IVORY = makeDemoSvg('#8a7f70', '#ffffff', 'أبيض عاجي', '6104')
+const D6104_PINK = makeDemoSvg('#9e5d66', '#fef3c7', 'وردي ناعم', '6104')
+
+// بيانات معاينة محلية تظهر فقط عند غياب .env لتجربة التصميم وتبديل الألوان قبل الربط الحي
 export const DEMO_CATALOG = [
   {
     id: 'model-6401',
@@ -24,9 +60,14 @@ export const DEMO_CATALOG = [
     fabric: 'كريب ملكي',
     salePrice: 6000,
     availableQty: 7,
-    images: [],
+    images: [D6401_BURGUNDY, D6401_BLACK, D6401_GREEN],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: ['برغندي', 'أسود', 'أخضر ملكي'],
+    color_images: {
+      'برغندي': D6401_BURGUNDY,
+      'أسود': D6401_BLACK,
+      'أخضر ملكي': D6401_GREEN,
+    },
     description: 'جلابة أنيقة بقماش كريب ملكي أصلي مع سفيفة يدوية متقنة ومناسبة للخرجات والمناسبات.',
     is_published: true,
   },
@@ -37,9 +78,13 @@ export const DEMO_CATALOG = [
     fabric: 'كشمير',
     salePrice: 8000,
     availableQty: 5,
-    images: [],
+    images: [D6658_BEIGE, D6658_BROWN],
     sizes: ['M', 'L', 'XL', 'XXL'],
     colors: ['بيج', 'بني داكن', 'أسود'],
+    color_images: {
+      'بيج': D6658_BEIGE,
+      'بني داكن': D6658_BROWN,
+    },
     description: 'كشمير دافئ وناعم بقصّة عصرية مريحة وجودة خياطة عالية.',
     is_published: true,
   },
@@ -50,9 +95,13 @@ export const DEMO_CATALOG = [
     fabric: 'قطيفة',
     salePrice: 7000,
     availableQty: 8,
-    images: [],
+    images: [D6512_BURGUNDY, D6512_NAVY],
     sizes: ['S', 'M', 'L', 'XL'],
     colors: ['عنابي', 'أزرق ليلي'],
+    color_images: {
+      'عنابي': D6512_BURGUNDY,
+      'أزرق ليلي': D6512_NAVY,
+    },
     description: 'قطيفة فاخرة بتفاصيل ذهبية راقية تمنحك إطلالة مميزة في المناسبات.',
     is_published: true,
   },
@@ -63,9 +112,13 @@ export const DEMO_CATALOG = [
     fabric: 'نايلي',
     salePrice: 5500,
     availableQty: 13,
-    images: [],
+    images: [D6104_IVORY, D6104_PINK],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: ['أبيض عاجي', 'وردي ناعم'],
+    color_images: {
+      'أبيض عاجي': D6104_IVORY,
+      'وردي ناعم': D6104_PINK,
+    },
     description: 'قماش خفيف ومريح للاستعمال اليومي مع لمسة تقليدية أنيقة.',
     is_published: true,
   },
@@ -85,7 +138,12 @@ export async function fetchPublicCatalog({ includeUnpublished = false } = {}) {
     throw new Error(error.message || 'تعذّر تحميل الكتالوج من Supabase')
   }
 
-  return { items: data || [], demo: false }
+  const items = (data || []).map((item) => ({
+    ...item,
+    color_images: item?.color_images && typeof item.color_images === 'object' ? item.color_images : {},
+  }))
+
+  return { items, demo: false }
 }
 
 export async function submitWebOrder(payload) {
@@ -125,7 +183,7 @@ export async function submitWebOrder(payload) {
   })
 
   if (error) {
-    throw new Error(error.message || 'تعذّر إرسال الطلبية، حاولي مرة أخرى')
+    throw new Error(error.message || 'تعذّر إرسال الطلبية، عاودي المحاولة')
   }
 
   return data
@@ -133,7 +191,10 @@ export async function submitWebOrder(payload) {
 
 export async function uploadProductImage(modelRef, blob, ext = 'webp') {
   if (!supabase) throw new Error('Supabase غير مهيأ')
-  const filePath = `${modelRef}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
+  const cleanRef = String(modelRef || 'model')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+  const filePath = `models/${cleanRef}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
   const { error } = await supabase.storage
     .from('product-images')
     .upload(filePath, blob, {
@@ -149,17 +210,35 @@ export async function uploadProductImage(modelRef, blob, ext = 'webp') {
 
 export async function saveProductMedia(media) {
   if (!supabase) throw new Error('Supabase غير مهيأ')
-  const { error } = await supabase.from('web_product_media').upsert(
-    {
-      model_ref: media.model_ref,
-      images: media.images || [],
-      sizes: media.sizes || ['S', 'M', 'L', 'XL', 'XXL'],
-      colors: media.colors || [],
-      description: media.description || '',
-      is_published: media.is_published !== false,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'model_ref' }
-  )
-  if (error) throw new Error(error.message || 'فشل حفظ بيانات الموديل')
+  const basePayload = {
+    model_ref: media.model_ref,
+    images: media.images || [],
+    sizes: media.sizes || ['S', 'M', 'L', 'XL', 'XXL'],
+    colors: media.colors || [],
+    description: media.description || '',
+    is_published: media.is_published !== false,
+    updated_at: new Date().toISOString(),
+  }
+
+  const withColorImages = {
+    ...basePayload,
+    color_images: media.color_images && typeof media.color_images === 'object' ? media.color_images : {},
+  }
+
+  const { error } = await supabase
+    .from('web_product_media')
+    .upsert(withColorImages, { onConflict: 'model_ref' })
+
+  if (!error) return
+
+  // توافق رجعي تلقائي إذا لم يُشغّل تحديث color_images في Supabase بعد
+  if (String(error.message || '').includes('color_images')) {
+    const { error: fallbackErr } = await supabase
+      .from('web_product_media')
+      .upsert(basePayload, { onConflict: 'model_ref' })
+    if (!fallbackErr) return
+    throw new Error(fallbackErr.message || 'فشل حفظ بيانات الموديل')
+  }
+
+  throw new Error(error.message || 'فشل حفظ بيانات الموديل')
 }

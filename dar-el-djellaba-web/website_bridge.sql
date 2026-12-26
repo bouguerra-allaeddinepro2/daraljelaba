@@ -39,10 +39,15 @@ create table if not exists public.web_product_media (
   images text[] not null default '{}',
   sizes text[] not null default '{"S","M","L","XL","XXL"}',
   colors text[] not null default '{}',
+  color_images jsonb not null default '{}'::jsonb,
   description text not null default '',
   is_published boolean not null default true,
   updated_at timestamptz not null default now()
 );
+
+-- ترقية آمنة للقواعد الموجودة مسبقاً بدون حذف أي بيانات
+alter table public.web_product_media
+  add column if not exists color_images jsonb not null default '{}'::jsonb;
 
 alter table public.web_product_media enable row level security;
 
@@ -132,6 +137,7 @@ returns table (
   images text[],
   sizes text[],
   colors text[],
+  color_images jsonb,
   description text,
   is_published boolean
 )
@@ -167,6 +173,7 @@ begin
     coalesce(w.images, '{}'::text[]) as images,
     coalesce(w.sizes, '{"S","M","L","XL","XXL"}'::text[]) as sizes,
     coalesce(w.colors, '{}'::text[]) as colors,
+    coalesce(w.color_images, '{}'::jsonb) as color_images,
     coalesce(w.description, '') as description,
     coalesce(w.is_published, true) as is_published
   from jsonb_array_elements(v_models) as m

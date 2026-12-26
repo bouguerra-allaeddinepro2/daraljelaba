@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Lock,
   LogOut,
@@ -10,10 +10,9 @@ import {
   Loader2,
   ArrowUp,
   CheckCircle2,
-  Search,
-  Copy,
-  Check,
-  ExternalLink,
+  AlertCircle,
+  Plus,
+  X,
 } from 'lucide-react'
 import {
   supabase,
@@ -24,7 +23,9 @@ import {
 } from '../lib/supabase'
 import { compressImageToWebP } from '../lib/imageCompress'
 import { formatDZD } from '../lib/format'
-import { PRESET_COLORS, getColorDisplayName, getColorHex, isLightHex } from '../data/colorSwatches'
+import { PRESET_COLORS, normalizeColorKey, parseColorToken } from '../data/colorSwatches'
+
+const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL', 'مقاس موحّد (Standard)']
 
 export default function AdminMediaPage() {
   const [session, setSession] = useState(null)
@@ -37,10 +38,8 @@ export default function AdminMediaPage() {
   const [loadingModels, setLoadingModels] = useState(false)
   const [savingRef, setSavingRef] = useState('')
   const [uploadingRef, setUploadingRef] = useState('')
-  const [statusMsg, setStatusMsg] = useState('')
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('all')
-  const [copiedRef, setCopiedRef] = useState('')
+  const [statusMsg, setStatusMsg] = useState({ type: 'ok', text: '' })
+  const [customColorInputs, setCustomColorInputs] = useState({})
 
   useEffect(() => {
     if (!supabase) return
@@ -60,12 +59,14 @@ export default function AdminMediaPage() {
       setModels(
         items.map((m) => ({
           ...m,
-          sizesText: (m.sizes || ['S', 'M', 'L', 'XL', 'XXL']).join(', '),
-          colorsText: (m.colors || []).join(', '),
+          images: Array.isArray(m.images) ? m.images : [],
+          sizes: Array.isArray(m.sizes) && m.sizes.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
+          colors: Array.isArray(m.colors) ? m.colors : [],
+          color_images: m.color_images && typeof m.color_images === 'object' ? { ...m.color_images } : {},
         }))
       )
     } catch (err) {
-      setStatusMsg(err?.message || 'ما قدرناش نحمّلو الموديلات')
+      setStatusMsg({ type: 'err', text: err?.message || 'تعذّر تحميل الموديلات' })
     } finally {
       setLoadingModels(false)
     }
@@ -76,33 +77,6 @@ export default function AdminMediaPage() {
       loadModels()
     }
   }, [session])
-
-  const stats = useMemo(() => {
-    const total = models.length
-    const published = models.filter((m) => m.is_published !== false).length
-    const lowStock = models.filter(
-      (m) => Number(m.availableQty) > 0 && Number(m.availableQty) <= 5
-    ).length
-    const soldOut = models.filter((m) => Number(m.availableQty) <= 0).length
-    return { total, published, lowStock, soldOut }
-  }, [models])
-
-  const filteredModels = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return models.filter((m) => {
-      const qty = Number(m.availableQty) || 0
-      if (filter === 'published' && m.is_published === false) return false
-      if (filter === 'hidden' && m.is_published !== false) return false
-      if (filter === 'low' && !(qty > 0 && qty <= 5)) return false
-      if (filter === 'out' && qty > 0) return false
-      if (!q) return true
-      return (
-        String(m.ref).toLowerCase().includes(q) ||
-        String(m.name).toLowerCase().includes(q) ||
-        String(m.fabric || '').toLowerCase().includes(q)
-      )
-    })
-  }, [models, filter, query])
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -115,7 +89,7 @@ export default function AdminMediaPage() {
     })
     setAuthLoading(false)
     if (error) {
-      setAuthError('معلومات الدخول ماشي صحيحة ولا الحساب ما راهش مفعّل في Supabase Auth.')
+      setAuthError('بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Supabase Auth.')
     }
   }
 
@@ -128,35 +102,121 @@ export default function AdminMediaPage() {
     setModels((prev) => prev.map((m) => (m.ref === ref ? { ...m, ...patch } : m)))
   }
 
-  const handleCopyAdLink = async (ref) => {
-    const url = `${window.location.origin}/product/${encodeURIComponent(ref)}`
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopiedRef(ref)
-      setTimeout(() => setCopiedRef(''), 1800)
-    } catch {
-      setStatusMsg(`الرابط: ${url}`)
+  const toggleSize = (m, sz) => {
+    const exists = m.sizes.includes(sz)
+    const next = exists ? m.sizes.filter((s) => s !== sz) : [...m.sizes, sz]
+    updateLocalModel(m.ref, { sizes: next })
+  }
+
+  const togglePresetColor = (m, preset) => {
+    const key = normalizeColorKey(preset.name)
+    const existing = m.colors.find((c) => normalizeColorKey(c) === key)
+    if (existing) {
+      const nextColors = m.colors.filter((c) => c !== existing)
+      const nextMap = { ...(m.color_images || {}) }
+      delete nextMap[existing]
+      delete nextMap[preset.name]
+      updateLocalModel(m.ref, { colors: nextColors, color_images: nextMap })
+    } else {
+      updateLocalModel(m.ref, { colors: [...m.colors, `${preset.name}|${preset.hex}`] })
     }
+  }
+
+  const addCustomColor = (m) => {
+    const entry = customColorInputs[m.ref] || { name: '', hex: '#6b1d45' }
+    const name = String(entry.name || '').trim()
+    if (!name) return
+    const hex = entry.hex || '#6b1d45'
+    const token = `${name}|${hex}`
+    const exists = m.colors.some((c) => normalizeColorKey(c) === normalizeColorKey(name))
+    if (exists) {
+      setStatusMsg({ type: 'err', text: `اللون «${name}» موجود مسبقاً في الموديل #${m.ref}` })
+      return
+    }
+    updateLocalModel(m.ref, { colors: [...m.colors, token] })
+    setCustomColorInputs((prev) => ({ ...prev, [m.ref]: { name: '', hex } }))
+  }
+
+  const removeColor = (m, rawColor) => {
+    const nextColors = m.colors.filter((c) => c !== rawColor)
+    const nextMap = { ...(m.color_images || {}) }
+    for (const [k, url] of Object.entries(nextMap)) {
+      if (k === rawColor || normalizeColorKey(k) === normalizeColorKey(rawColor)) {
+        delete nextMap[k]
+      }
+      void url
+    }
+    updateLocalModel(m.ref, { colors: nextColors, color_images: nextMap })
+  }
+
+  const getLinkedColorForUrl = (m, url) => {
+    const map = m.color_images || {}
+    for (const [colorKey, linkedUrl] of Object.entries(map)) {
+      if (linkedUrl === url) {
+        const match = m.colors.find(
+          (c) => c === colorKey || normalizeColorKey(c) === normalizeColorKey(colorKey)
+        )
+        return match || colorKey
+      }
+    }
+    return ''
+  }
+
+  const setImageColor = (m, url, nextColorToken) => {
+    const nextMap = { ...(m.color_images || {}) }
+    // Remove previous link pointing to this URL
+    for (const [k, v] of Object.entries(nextMap)) {
+      if (v === url) delete nextMap[k]
+    }
+    if (nextColorToken) {
+      // Remove any old URL linked to the same color name
+      for (const k of Object.keys(nextMap)) {
+        if (normalizeColorKey(k) === normalizeColorKey(nextColorToken)) {
+          delete nextMap[k]
+        }
+      }
+      nextMap[nextColorToken] = url
+    }
+    updateLocalModel(m.ref, { color_images: nextMap })
+  }
+
+  const removeImage = (m, idx) => {
+    const removedUrl = m.images[idx]
+    const nextImages = m.images.filter((_, i) => i !== idx)
+    const nextMap = { ...(m.color_images || {}) }
+    for (const [k, v] of Object.entries(nextMap)) {
+      if (v === removedUrl) delete nextMap[k]
+    }
+    updateLocalModel(m.ref, { images: nextImages, color_images: nextMap })
   }
 
   const handleUploadFiles = async (ref, fileList) => {
     const files = Array.from(fileList || [])
     if (!files.length) return
+    const target = models.find((m) => m.ref === ref)
+    const remaining = Math.max(0, 5 - (target?.images?.length || 0))
+    if (remaining === 0) {
+      setStatusMsg({ type: 'err', text: `الحد الأقصى 5 صور للموديل #${ref}` })
+      return
+    }
+    const slice = files.slice(0, remaining)
     setUploadingRef(ref)
-    setStatusMsg('')
+    setStatusMsg({ type: 'ok', text: '' })
     try {
       const uploadedUrls = []
-      for (const file of files) {
+      for (const file of slice) {
         const { blob, ext } = await compressImageToWebP(file)
         const url = await uploadProductImage(ref, blob, ext)
         uploadedUrls.push(url)
       }
-      const target = models.find((m) => m.ref === ref)
       const nextImages = [...(target?.images || []), ...uploadedUrls]
       updateLocalModel(ref, { images: nextImages })
-      setStatusMsg(`ترفعت ${uploadedUrls.length} صورة للموديل #${ref}، اضغط حفظ باش تتثبّت`)
+      setStatusMsg({
+        type: 'ok',
+        text: `تم رفع ${uploadedUrls.length} صورة للموديل #${ref} — اضغطي حفظ التغييرات للاعتماد`,
+      })
     } catch (err) {
-      setStatusMsg(err?.message || 'ما نجحش رفع الصور')
+      setStatusMsg({ type: 'err', text: err?.message || 'فشل رفع الصور' })
     } finally {
       setUploadingRef('')
     }
@@ -164,27 +224,20 @@ export default function AdminMediaPage() {
 
   const handleSave = async (m) => {
     setSavingRef(m.ref)
-    setStatusMsg('')
+    setStatusMsg({ type: 'ok', text: '' })
     try {
-      const sizes = m.sizesText
-        .split(/[,،]/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-      const colors = m.colorsText
-        .split(/[,،]/)
-        .map((s) => s.trim())
-        .filter(Boolean)
       await saveProductMedia({
         model_ref: m.ref,
         images: m.images || [],
-        sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL', 'XXL'],
-        colors,
+        sizes: m.sizes?.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
+        colors: m.colors || [],
+        color_images: m.color_images || {},
         description: m.description || '',
         is_published: m.is_published !== false,
       })
-      setStatusMsg(`تحفظ الموديل #${m.ref} بنجاح`)
+      setStatusMsg({ type: 'ok', text: `تم حفظ الموديل #${m.ref} بنجاح ومزامنته مع الموقع` })
     } catch (err) {
-      setStatusMsg(err?.message || 'ما قدرناش نحفظو التغييرات')
+      setStatusMsg({ type: 'err', text: err?.message || 'فشل الحفظ' })
     } finally {
       setSavingRef('')
     }
@@ -194,13 +247,11 @@ export default function AdminMediaPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-10">
         <div className="card-luxury p-6 space-y-3 text-center">
-          <Lock className="w-10 h-10 text-[var(--color-accent)] mx-auto" />
-          <h1 className="font-display text-2xl font-bold text-[var(--color-brand)]">
-            لوحة صاحب المحل
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed">
-            باش تفعل تسجيل الدخول ورفع الصور، زيد قيم <span dir="ltr">VITE_SUPABASE_URL</span> و{' '}
-            <span dir="ltr">VITE_SUPABASE_ANON_KEY</span> في ملف <span dir="ltr">.env</span> وشغّل{' '}
+          <Lock className="w-10 h-10 text-[#8a6300] mx-auto" aria-hidden="true" />
+          <h1 className="text-lg font-extrabold text-[#6b1d45]">إدارة صور وألوان المنتجات</h1>
+          <p className="text-xs text-[#6c5a65] leading-relaxed">
+            لتفعيل تسجيل الدخول ورفع الصور، أضيفي قيم <span dir="ltr">VITE_SUPABASE_URL</span> و{' '}
+            <span dir="ltr">VITE_SUPABASE_ANON_KEY</span> في ملف <span dir="ltr">.env</span> وشغّلي{' '}
             <span dir="ltr">supabase/website_bridge.sql</span>.
           </p>
         </div>
@@ -213,54 +264,59 @@ export default function AdminMediaPage() {
       <div className="max-w-md mx-auto px-4 py-10">
         <form onSubmit={handleLogin} className="card-luxury p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--color-brand-soft)] text-[var(--color-brand)] flex items-center justify-center">
-              <Lock className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-2xl bg-[#f5e6ee] text-[#6b1d45] flex items-center justify-center shrink-0">
+              <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-extrabold text-[var(--color-brand)]">
-                دخول صاحب المحل
-              </h1>
-              <p className="text-xs text-[var(--color-muted)]">
-                إدارة صور وتفاصيل الموديلات وروابط السبونسور
-              </p>
+              <h1 className="text-base font-extrabold text-[#6b1d45]">دخول المدير — إدارة الصور</h1>
+              <p className="text-xs text-[#6c5a65]">استخدمي حساب المدير المسجّل في Supabase Auth</p>
             </div>
           </div>
 
-          <label className="block">
-            <span className="text-xs font-bold text-[var(--color-muted)]">الإيميل</span>
+          <label className="block" htmlFor="admin-email">
+            <span className="text-xs font-bold text-[#6c5a65]">البريد الإلكتروني</span>
             <input
+              id="admin-email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@dareldjellaba.dz"
-              className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-sm font-bold focus:outline-none focus:border-[var(--color-brand)]"
+              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
               dir="ltr"
             />
           </label>
 
-          <label className="block">
-            <span className="text-xs font-bold text-[var(--color-muted)]">المودباس</span>
+          <label className="block" htmlFor="admin-password">
+            <span className="text-xs font-bold text-[#6c5a65]">كلمة المرور</span>
             <input
+              id="admin-password"
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-11 mt-1 px-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-sm font-bold focus:outline-none focus:border-[var(--color-brand)]"
+              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
               dir="ltr"
             />
           </label>
 
           {authError && (
-            <div className="p-3 rounded-xl bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold">
-              {authError}
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3 rounded-xl bg-[#ffe4e6] text-[#be123c] text-xs font-bold flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{authError}</span>
             </div>
           )}
 
           <button
             type="submit"
             disabled={authLoading}
-            className="w-full h-12 rounded-xl bg-[var(--color-brand)] hover:bg-[var(--color-brand-dark)] text-white text-sm font-extrabold flex items-center justify-center gap-2 btn-press"
+            className="w-full min-h-[48px] h-12 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-sm font-extrabold flex items-center justify-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           >
             {authLoading && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>دخول</span>
@@ -271,341 +327,364 @@ export default function AdminMediaPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[var(--color-brand)]">
-            لوحة صاحب المحل، إدارة الموديلات
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--color-muted)]">
-            نظم صور الموديلات، الأسعار، المقاسات وانسخ رابط السبونسور في كليك واحد
+          <h1 className="text-lg font-extrabold text-[#6b1d45]">إدارة صور وألوان الموديلات</h1>
+          <p className="text-xs text-[#6c5a65]">
+            تُضغط الصور تلقائياً إلى WebP وتتربط كل صورة بلونها مباشرة في الموقع
           </p>
         </div>
         <button
+          type="button"
           onClick={handleLogout}
-          className="h-10 px-4 rounded-xl bg-[var(--color-brand-soft)] text-[var(--color-brand)] text-xs font-extrabold flex items-center gap-1.5 btn-press"
+          className="min-h-[44px] h-11 px-4 rounded-full bg-[#f5e6ee] text-[#6b1d45] text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-4 h-4" aria-hidden="true" />
           <span>خروج</span>
         </button>
       </div>
 
-      {/* Quick KPI Summary for Store Owner */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: 'كامل الموديلات', value: stats.total, tone: 'text-[var(--color-brand)]' },
-          { label: 'منشورة في الموقع', value: stats.published, tone: 'text-[var(--color-success)]' },
-          { label: 'ستوك قليل (≤ 5)', value: stats.lowStock, tone: 'text-[var(--color-accent-dark)]' },
-          { label: 'خلاص الستوك', value: stats.soldOut, tone: 'text-[var(--color-danger)]' },
-        ].map((item) => (
-          <div key={item.label} className="card-luxury p-3.5 text-center space-y-1">
-            <div className={`text-2xl font-extrabold tabular-nums ${item.tone}`}>{item.value}</div>
-            <div className="text-xs font-bold text-[var(--color-muted)]">{item.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Search & Status Filters */}
-      <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[var(--color-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="حوس برقم الموديل ولا الاسم..."
-            className="w-full h-10 pr-10 pl-3 rounded-xl bg-white border border-[var(--color-line-strong)] text-sm font-semibold focus:outline-none focus:border-[var(--color-brand)]"
-          />
-        </div>
-        <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5">
-          {[
-            { id: 'all', label: 'الكل' },
-            { id: 'published', label: 'منشور' },
-            { id: 'hidden', label: 'مخفي' },
-            { id: 'low', label: 'ستوك قليل' },
-            { id: 'out', label: 'خلاص' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border btn-press ${
-                filter === tab.id
-                  ? 'bg-[var(--color-brand)] text-white border-[var(--color-brand)]'
-                  : 'bg-white text-[var(--color-muted)] border-[var(--color-line-strong)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {statusMsg && (
-        <div className="px-4 py-3 rounded-2xl bg-[var(--color-success-soft)] text-[var(--color-success)] text-xs font-extrabold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{statusMsg}</span>
+      {statusMsg.text && (
+        <div
+          role={statusMsg.type === 'err' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`px-4 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 ${
+            statusMsg.type === 'err'
+              ? 'bg-[#ffe4e6] text-[#be123c]'
+              : 'bg-[#dcfce7] text-[#15803d]'
+          }`}
+        >
+          {statusMsg.type === 'err' ? (
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{statusMsg.text}</span>
         </div>
       )}
 
       {loadingModels ? (
-        <div className="card-luxury p-8 text-center text-sm font-bold text-[var(--color-muted)]">
-          رانا نحمّلو الموديلات...
-        </div>
-      ) : filteredModels.length === 0 ? (
-        <div className="card-luxury p-8 text-center text-sm font-bold text-[var(--color-muted)]">
-          ما كانش موديلات مطابقة للبحث.
+        <div className="card-luxury p-8 text-center text-sm font-bold text-[#6c5a65]">
+          جاري تحميل الموديلات…
         </div>
       ) : (
-        <div className="space-y-4">
-          {filteredModels.map((m) => (
-            <div key={m.ref} className="card-luxury p-4 sm:p-5 space-y-3.5">
-              <div className="flex items-start justify-between gap-2 flex-wrap">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className="px-2.5 py-0.5 rounded-lg bg-[var(--color-brand)] text-white text-xs font-extrabold tabular-nums"
-                      dir="ltr"
-                    >
-                      #{m.ref}
-                    </span>
-                    <span className="text-sm sm:text-base font-extrabold text-[var(--color-ink)]">
-                      {m.name}
-                    </span>
+        <div className="space-y-5">
+          {models.map((m) => {
+            const customEntry = customColorInputs[m.ref] || { name: '', hex: '#6b1d45' }
+            return (
+              <div key={m.ref} className="card-luxury p-4 sm:p-5 space-y-4">
+                <div className="flex items-start justify-between gap-2 flex-wrap">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="px-2.5 py-0.5 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
+                        dir="ltr"
+                      >
+                        #{m.ref}
+                      </span>
+                      <span className="text-sm sm:text-base font-extrabold text-[#24171f]">
+                        {m.name}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#6c5a65] mt-1">
+                      السعر: <strong className="text-[#8a6300]">{formatDZD(m.salePrice)}</strong> • المتبقي: {m.availableQty} • الصور:{' '}
+                      <span dir="ltr" className="font-bold tabular-nums">
+                        {m.images.length} / 5
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-xs text-[var(--color-muted)] mt-1">
-                    السومة:{' '}
-                    <strong className="text-[var(--color-brand)] tabular-nums" dir="ltr">
-                      {formatDZD(m.salePrice)}
-                    </strong>{' '}
-                   ، الباقي في الستوك: <strong className="tabular-nums">{m.availableQty}</strong>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyAdLink(m.ref)}
-                    className="h-9 px-3 rounded-xl bg-[var(--color-gold-soft)] text-[var(--color-amber-ink)] text-xs font-bold flex items-center gap-1.5 btn-press"
-                    title="نسخ رابط الموديل للسبونسور"
-                  >
-                    {copiedRef === m.ref ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>تنسخ!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>رابط السبونسور</span>
-                      </>
-                    )}
-                  </button>
-
-                  <a
-                    href={`/product/${encodeURIComponent(m.ref)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl border border-[var(--color-line-strong)] text-[var(--color-brand)] flex items-center justify-center btn-press"
-                    title="شوف الصفحة"
-                    aria-label="شوف صفحة الموديل"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
 
                   <button
                     type="button"
-                    onClick={() =>
-                      updateLocalModel(m.ref, { is_published: m.is_published === false })
-                    }
-                    className={`h-9 px-3 rounded-xl text-xs font-extrabold flex items-center gap-1 btn-press ${
+                    onClick={() => updateLocalModel(m.ref, { is_published: m.is_published === false })}
+                    className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
                       m.is_published === false
-                        ? 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'
-                        : 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                        ? 'bg-[#ffe4e6] text-[#be123c]'
+                        : 'bg-[#dcfce7] text-[#15803d]'
                     }`}
                   >
                     {m.is_published === false ? (
-                      <EyeOff className="w-3.5 h-3.5" />
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                     )}
                     <span>{m.is_published === false ? 'مخفي' : 'منشور'}</span>
                   </button>
                 </div>
-              </div>
 
-              {/* Images */}
-              <div className="flex items-center gap-2.5 flex-wrap">
-                {(m.images || []).map((url, idx) => (
-                  <div
-                    key={url + idx}
-                    className="relative w-20 h-24 rounded-xl overflow-hidden border border-[var(--color-line-strong)]"
-                  >
-                    <img src={url} alt="" className="w-full h-full object-cover object-top" />
-                    <div className="absolute top-1 left-1 flex gap-1">
-                      {idx > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = [...m.images]
-                            ;[next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]
-                            updateLocalModel(m.ref, { images: next })
-                          }}
-                          className="w-6 h-6 rounded-full bg-white/90 text-[var(--color-brand)] flex items-center justify-center shadow"
-                          title="قدّم الصورة"
-                        >
-                          <ArrowUp className="w-3 h-3" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateLocalModel(m.ref, {
-                            images: m.images.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="w-6 h-6 rounded-full bg-[var(--color-danger)] text-white flex items-center justify-center shadow"
-                        title="حذف الصورة"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                <label className="w-20 h-24 rounded-xl border-2 border-dashed border-[var(--color-brand)]/30 flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-[var(--color-brand)] cursor-pointer hover:bg-[var(--color-surface-warm)]">
-                  {uploadingRef === m.ref ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <>
-                      <Upload className="w-5 h-5" />
-                      <span>زيد صور</span>
-                    </>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => handleUploadFiles(m.ref, e.target.files)}
-                  />
-                </label>
-              </div>
-
-              <div className="space-y-2.5">
-                <label className="block">
-                  <span className="text-xs font-bold text-[var(--color-muted)]">
-                    المقاسات (مفصولة بفاصلة)
-                  </span>
-                  <input
-                    value={m.sizesText}
-                    onChange={(e) => updateLocalModel(m.ref, { sizesText: e.target.value })}
-                    className="w-full h-10 mt-1 px-3 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-xs font-bold"
-                    dir="ltr"
-                  />
-                </label>
-
+                {/* Images Grid with per-image Color Link & Primary Badge */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[var(--color-muted)]">
-                      الألوان المتوفرة (يبان اللون الفعلي لي تخيرو)
-                    </span>
+                  <div className="text-xs font-extrabold text-[#6b1d45]">
+                    صور الموديل (الحد الأقصى 5 — الصورة الأولى هي الغلاف وتظهر في التطبيق)
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRESET_COLORS.slice(0, 12).map((preset) => {
-                      const currentList = m.colorsText
-                        .split(/[,،]/)
-                        .map((s) => s.trim())
-                        .filter(Boolean)
-                      const isOn = currentList.some(
-                        (c) => getColorDisplayName(c) === preset.name
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                    {m.images.map((url, idx) => {
+                      const linkedColor = getLinkedColorForUrl(m, url)
+                      return (
+                        <div
+                          key={`${url.slice(0, 48)}-${idx}`}
+                          className="rounded-xl border border-[#6b1d45]/15 bg-[#fdfbfc] overflow-hidden flex flex-col"
+                        >
+                          <div className="relative aspect-[3/4] bg-[#f8f5f7]">
+                            <img
+                              src={url}
+                              alt={`صورة ${idx + 1} للموديل ${m.name}`}
+                              className="w-full h-full object-cover object-top"
+                            />
+                            {idx === 0 && (
+                              <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#6b1d45]/90 text-[#f5d78e] text-xs font-bold">
+                                رئيسية · للتطبيق
+                              </span>
+                            )}
+                            <div className="absolute top-1.5 left-1.5 flex gap-1">
+                              {idx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = [...m.images]
+                                    ;[next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]
+                                    updateLocalModel(m.ref, { images: next })
+                                  }}
+                                  aria-label={`تقديم الصورة ${idx + 1}`}
+                                  title="تقديم الصورة"
+                                  className="w-8 h-8 rounded-full bg-white/95 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => removeImage(m, idx)}
+                                aria-label={`حذف الصورة ${idx + 1}`}
+                                title="حذف الصورة"
+                                className="w-8 h-8 rounded-full bg-[#be123c] text-white flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Link this image to a color */}
+                          <div className="p-2">
+                            <label className="sr-only" htmlFor={`img-color-${m.ref}-${idx}`}>
+                              ربط الصورة {idx + 1} بلون
+                            </label>
+                            <select
+                              id={`img-color-${m.ref}-${idx}`}
+                              value={linkedColor}
+                              onChange={(e) => setImageColor(m, url, e.target.value)}
+                              className="w-full min-h-[38px] px-2 rounded-lg bg-white border border-[#6b1d45]/20 text-xs font-bold text-[#24171f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                            >
+                              <option value="">بدون ربط لون</option>
+                              {m.colors.map((c) => {
+                                const sw = parseColorToken(c)
+                                return (
+                                  <option key={c} value={c}>
+                                    {sw.name}
+                                  </option>
+                                )
+                              })}
+                            </select>
+                          </div>
+                        </div>
                       )
-                      const light = isLightHex(preset.hex)
+                    })}
+
+                    {m.images.length < 5 && (
+                      <label className="aspect-[3/4] min-h-[120px] rounded-xl border-2 border-dashed border-[#6b1d45]/25 flex flex-col items-center justify-center gap-1.5 text-xs font-bold text-[#6b1d45] cursor-pointer hover:bg-[#f8f5f7] transition">
+                        {uploadingRef === m.ref ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <>
+                            <Upload className="w-5 h-5" aria-hidden="true" />
+                            <span>ارفع صور</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          aria-label={`رفع صور للموديل #${m.ref}`}
+                          className="hidden"
+                          onChange={(e) => handleUploadFiles(m.ref, e.target.files)}
+                        />
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                {/* Sizes */}
+                <div className="space-y-1.5">
+                  <span className="text-xs font-extrabold text-[#6b1d45] block">المقاسات المتوفرة</span>
+                  <div className="flex flex-wrap gap-2">
+                    {PRESET_SIZES.map((sz) => {
+                      const active = m.sizes.includes(sz)
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => toggleSize(m, sz)}
+                          aria-pressed={active}
+                          className={`min-h-[44px] px-3.5 rounded-full text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                            active
+                              ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
+                              : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Full Colors Palette + Custom Color Picker */}
+                <div className="space-y-2">
+                  <span className="text-xs font-extrabold text-[#6b1d45] block">
+                    الألوان المتوفرة ({m.colors.length})
+                  </span>
+
+                  {/* Active selected colors */}
+                  {m.colors.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {m.colors.map((c) => {
+                        const sw = parseColorToken(c)
+                        return (
+                          <span
+                            key={c}
+                            className="min-h-[38px] px-3 rounded-full bg-[#f5e6ee] border border-[#6b1d45]/30 text-xs font-bold text-[#6b1d45] inline-flex items-center gap-1.5"
+                          >
+                            <span
+                              className={`w-4 h-4 rounded-full shrink-0 ${
+                                sw.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
+                              }`}
+                              style={{ backgroundColor: sw.hex }}
+                              aria-hidden="true"
+                            />
+                            <span>{sw.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeColor(m, c)}
+                              aria-label={`حذف اللون ${sw.name}`}
+                              className="w-5 h-5 rounded-full hover:bg-[#6b1d45]/15 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                            >
+                              <X className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </span>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {/* ALL preset colors (never sliced) */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_COLORS.map((preset) => {
+                      const active = m.colors.some(
+                        (c) => normalizeColorKey(c) === normalizeColorKey(preset.name)
+                      )
                       return (
                         <button
                           key={preset.name}
                           type="button"
-                          onClick={() => {
-                            const nextList = isOn
-                              ? currentList.filter(
-                                  (c) => getColorDisplayName(c) !== preset.name
-                                )
-                              : [...currentList, preset.name]
-                            updateLocalModel(m.ref, { colorsText: nextList.join('، ') })
-                          }}
-                          className="h-8 px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1.5 btn-press"
-                          style={
-                            isOn
-                              ? {
-                                  backgroundColor: preset.hex,
-                                  borderColor: light ? '#5B1633' : preset.hex,
-                                  color: light ? '#1C1518' : '#FFFFFF',
-                                }
-                              : {
-                                  backgroundColor: '#FFFFFF',
-                                  borderColor: '#D4C8BC',
-                                  color: '#1C1518',
-                                }
-                          }
+                          onClick={() => togglePresetColor(m, preset)}
+                          aria-pressed={active}
+                          className={`min-h-[36px] px-2.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                            active
+                              ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
+                              : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]/50'
+                          }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full shrink-0 inline-flex items-center justify-center"
-                            style={{
-                              backgroundColor:
-                                isOn && !light ? 'rgba(255,255,255,0.22)' : preset.hex,
-                              border: light
-                                ? '1px solid #C8BEB4'
-                                : isOn
-                                ? '1px solid rgba(255,255,255,0.5)'
-                                : '1px solid rgba(0,0,0,0.12)',
-                            }}
-                          >
-                            {isOn && (
-                              <Check
-                                className="w-2.5 h-2.5"
-                                style={{ color: light ? '#1C1518' : '#FFFFFF' }}
-                              />
-                            )}
-                          </span>
+                            className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                            style={{ backgroundColor: preset.hex }}
+                            aria-hidden="true"
+                          />
                           <span>{preset.name}</span>
                         </button>
                       )
                     })}
                   </div>
-                  <input
-                    value={m.colorsText}
-                    onChange={(e) => updateLocalModel(m.ref, { colorsText: e.target.value })}
-                    placeholder="أو اكتب لون مخصص (مثال: برغندي، أسود، بيج)"
-                    className="w-full h-10 px-3 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-xs font-bold"
-                  />
+
+                  {/* Custom color name + color picker */}
+                  <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
+                    <label className="sr-only" htmlFor={`custom-hex-${m.ref}`}>
+                      اختر درجة اللون المخصّص
+                    </label>
+                    <input
+                      id={`custom-hex-${m.ref}`}
+                      type="color"
+                      value={customEntry.hex}
+                      onChange={(e) =>
+                        setCustomColorInputs((prev) => ({
+                          ...prev,
+                          [m.ref]: { ...customEntry, hex: e.target.value },
+                        }))
+                      }
+                      className="w-11 h-11 p-1 rounded-xl border border-[#d4d4d4] bg-white cursor-pointer shrink-0"
+                    />
+                    <label className="sr-only" htmlFor={`custom-color-${m.ref}`}>
+                      اسم لون مخصّص
+                    </label>
+                    <input
+                      id={`custom-color-${m.ref}`}
+                      type="text"
+                      value={customEntry.name}
+                      onChange={(e) =>
+                        setCustomColorInputs((prev) => ({
+                          ...prev,
+                          [m.ref]: { ...customEntry, name: e.target.value },
+                        }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          addCustomColor(m)
+                        }
+                      }}
+                      placeholder="لون مخصّص (مثال: بيستاش، غرونا، كراميل)…"
+                      className="flex-1 min-w-[160px] min-h-[44px] h-11 px-3 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addCustomColor(m)}
+                      className="min-h-[44px] h-11 px-4 rounded-xl bg-[#f5e6ee] hover:bg-[#ead2de] text-[#6b1d45] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                      <span>إضافة لون</span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* Description */}
+                <label className="block" htmlFor={`desc-${m.ref}`}>
+                  <span className="text-xs font-bold text-[#6c5a65]">وصف الموديل</span>
+                  <textarea
+                    id={`desc-${m.ref}`}
+                    rows={2}
+                    value={m.description || ''}
+                    onChange={(e) => updateLocalModel(m.ref, { description: e.target.value })}
+                    placeholder="وصف القماش والتطريز والتفاصيل…"
+                    className="w-full mt-1 p-3 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-xs font-bold resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  disabled={savingRef === m.ref}
+                  onClick={() => handleSave(m)}
+                  className="min-h-[44px] h-11 px-6 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-xs font-extrabold inline-flex items-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+                >
+                  {savingRef === m.ref ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>حفظ التغييرات</span>
+                </button>
               </div>
-
-              <label className="block">
-                <span className="text-xs font-bold text-[var(--color-muted)]">وصف الموديل</span>
-                <textarea
-                  rows={2}
-                  value={m.description || ''}
-                  onChange={(e) => updateLocalModel(m.ref, { description: e.target.value })}
-                  placeholder="وصف القماش والتفاصيل..."
-                  className="w-full mt-1 p-3 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-line-strong)] text-xs font-bold"
-                />
-              </label>
-
-              <button
-                type="button"
-                disabled={savingRef === m.ref}
-                onClick={() => handleSave(m)}
-                className="h-10 px-5 rounded-xl bg-[var(--color-brand)] hover:bg-[var(--color-brand-dark)] text-white text-xs font-extrabold flex items-center gap-1.5 btn-press"
-              >
-                {savingRef === m.ref ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Save className="w-4 h-4" />
-                )}
-                <span>حفظ التغييرات</span>
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

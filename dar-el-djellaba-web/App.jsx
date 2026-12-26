@@ -20,7 +20,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RouteTracker />
-      <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1518]">
+      <div className="min-h-screen flex flex-col bg-[#f8f5f7] text-[#24171f]">
         <Header />
         <main className="flex-1">
           <Routes>

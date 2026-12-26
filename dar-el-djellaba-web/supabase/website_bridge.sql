@@ -185,10 +185,11 @@ begin
     coalesce(w.colors, '{}'::text[]) as colors,
     coalesce(w.color_images, '{}'::jsonb) as color_images,
     coalesce(w.out_of_stock_colors, '{}'::text[]) as out_of_stock_colors,
-    coalesce(
-      nullif(w.color_variants, '[]'::jsonb),
-      case when jsonb_typeof(m->'color_variants') = 'array' then m->'color_variants' else '[]'::jsonb end
-    ) as color_variants,
+    case
+      when w.model_ref is not null then coalesce(w.color_variants, '[]'::jsonb)
+      when jsonb_typeof(m->'color_variants') = 'array' then m->'color_variants'
+      else '[]'::jsonb
+    end as color_variants,
     coalesce(w.description, '') as description,
     coalesce(w.is_published, true) as is_published
   from jsonb_array_elements(v_models) as m

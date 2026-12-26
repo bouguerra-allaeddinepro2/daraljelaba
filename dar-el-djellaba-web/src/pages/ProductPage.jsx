@@ -248,8 +248,13 @@ export default function ProductPage() {
 
             <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{displayTitle}</h1>
 
-            <div className="text-2xl font-extrabold text-[#8a6300] tabular-nums">
-              {formatDZD(product.salePrice)}
+            <div className="text-right">
+              <span
+                className="text-2xl font-extrabold text-[#6b1d45] tabular-nums inline-block"
+                dir="ltr"
+              >
+                {formatDZD(product.salePrice)}
+              </span>
             </div>
 
             {/* Kiabi.dz-style 'ألوان أخرى لنفس الموديل' thumbnail strip directly under the price */}
@@ -450,7 +455,7 @@ export default function ProductPage() {
           <>
             <div className="shrink-0">
               <div className="text-xs font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
-              <div className="text-base font-extrabold text-[#8a6300] tabular-nums">
+              <div className="text-base font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
                 {formatDZD(displayTotal)}
               </div>
             </div>

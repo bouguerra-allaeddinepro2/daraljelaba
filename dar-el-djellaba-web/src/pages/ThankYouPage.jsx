@@ -7,7 +7,7 @@ export default function ThankYouPage() {
   const order = state?.order
 
   const whatsappMsg = order
-    ? `السلام عليكم دار الجلابة، أرسلت طلبية من الموقع:\nرقم الطلب: ${order.orderId}\nالموديل: #${order.modelRef} - ${order.modelName}\nالمقاس: ${order.size || '-'}${order.color ? ` | اللون: ${order.color}` : ''}\nالولاية: ${order.wilayaCode} ${order.wilayaName}\nالتوصيل: ${order.deliveryType === 'stopdesk' ? 'مكتب Stop Desk' : 'للمنزل'}\nالمجموع COD: ${order.codTotal} دج\nالاسم: ${order.customerName}\nالهاتف: ${order.phone}`
+    ? `السلام عليكم دار الجلابة، أرسلت طلبية من الموقع:\nرقم الطلب: ${order.orderId}\nالموديل: #${order.modelRef} - ${order.modelName}\nالمقاس: ${order.size || '-'}${order.color ? ` | اللون: ${order.color}` : ''}\nالولاية: ${order.wilayaCode} ${order.wilayaName}\nالتوصيل: ${order.deliveryType === 'stopdesk' ? 'مكتب Stop Desk' : 'للمنزل'}\nالمجموع COD: ${order.codTotal} DA\nالاسم: ${order.customerName}\nالهاتف: ${order.phone}`
     : 'السلام عليكم دار الجلابة، أرسلت طلبية من الموقع وأود تأكيدها.'
 
   return (
@@ -54,7 +54,7 @@ export default function ThankYouPage() {
             </div>
             <div className="pt-2 border-t border-[#6b1d45]/10 flex items-center justify-between text-sm">
               <span className="font-extrabold text-[#6b1d45]">المجموع عند الاستلام:</span>
-              <span className="font-extrabold text-[#b8860b] tabular-nums">
+              <span className="font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
                 {formatDZD(order.codTotal)}
               </span>
             </div>

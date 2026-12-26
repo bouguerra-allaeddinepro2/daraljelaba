@@ -39,10 +39,21 @@ create table if not exists public.web_product_media (
   images text[] not null default '{}',
   sizes text[] not null default '{"S","M","L","XL","XXL"}',
   colors text[] not null default '{}',
+  color_images jsonb not null default '{}'::jsonb,
+  out_of_stock_colors text[] not null default '{}',
+  color_variants jsonb not null default '[]'::jsonb,
   description text not null default '',
   is_published boolean not null default true,
   updated_at timestamptz not null default now()
 );
+
+-- ترقية آمنة للقواعد الموجودة مسبقاً بدون حذف أي بيانات
+alter table public.web_product_media
+  add column if not exists color_images jsonb not null default '{}'::jsonb;
+alter table public.web_product_media
+  add column if not exists out_of_stock_colors text[] not null default '{}';
+alter table public.web_product_media
+  add column if not exists color_variants jsonb not null default '[]'::jsonb;
 
 alter table public.web_product_media enable row level security;
 
@@ -118,6 +129,8 @@ create policy "auth_read_web_orders"
 
 -- 4) دالة الكتالوج العام الآمن: تدمج store_snapshots.data->models مع web_product_media
 -- وتستبعد تماماً purchasePrice و sales و transactions و orders و settings
+drop function if exists public.get_public_catalog(text, boolean);
+
 create or replace function public.get_public_catalog(
   p_store_id text default 'dar-djellaba-bba',
   p_include_unpublished boolean default false
@@ -132,6 +145,9 @@ returns table (
   images text[],
   sizes text[],
   colors text[],
+  color_images jsonb,
+  out_of_stock_colors text[],
+  color_variants jsonb,
   description text,
   is_published boolean
 )
@@ -167,6 +183,12 @@ begin
     coalesce(w.images, '{}'::text[]) as images,
     coalesce(w.sizes, '{"S","M","L","XL","XXL"}'::text[]) as sizes,
     coalesce(w.colors, '{}'::text[]) as colors,
+    coalesce(w.color_images, '{}'::jsonb) as color_images,
+    coalesce(w.out_of_stock_colors, '{}'::text[]) as out_of_stock_colors,
+    coalesce(
+      nullif(w.color_variants, '[]'::jsonb),
+      case when jsonb_typeof(m->'color_variants') = 'array' then m->'color_variants' else '[]'::jsonb end
+    ) as color_variants,
     coalesce(w.description, '') as description,
     coalesce(w.is_published, true) as is_published
   from jsonb_array_elements(v_models) as m

@@ -123,6 +123,8 @@ create policy "auth_read_web_orders"
 
 -- 4) دالة الكتالوج العام الآمن: تدمج store_snapshots.data->models مع web_product_media
 -- وتستبعد تماماً purchasePrice و sales و transactions و orders و settings
+drop function if exists public.get_public_catalog(text, boolean);
+
 create or replace function public.get_public_catalog(
   p_store_id text default 'dar-djellaba-bba',
   p_include_unpublished boolean default false

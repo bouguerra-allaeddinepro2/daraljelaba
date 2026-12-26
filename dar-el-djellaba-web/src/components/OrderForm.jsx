@@ -184,7 +184,6 @@ export default function OrderForm({
   }, [product?.ref])
 
   const [phone, setPhone] = useState(initialDraft.phone || '')
-  const [phone2, setPhone2] = useState(initialDraft.phone2 || '')
   const [wilayaCode, setWilayaCode] = useState(
     WILAYA_MAP[initialDraft.wilayaCode] ? initialDraft.wilayaCode : '34'
   )
@@ -331,11 +330,10 @@ export default function OrderForm({
       lastName,
       customerName: `${firstName} ${lastName}`.trim(),
       phone,
-      phone2,
       wilayaCode,
       commune,
     })
-  }, [firstName, lastName, phone, phone2, wilayaCode, commune])
+  }, [firstName, lastName, phone, wilayaCode, commune])
 
   // Close searchable dropdown on outside click
   useEffect(() => {
@@ -428,7 +426,6 @@ export default function OrderForm({
       return
     }
 
-    const cleanPhone2 = phone2.trim() ? normalizeDzPhone(phone2) : ''
     const fullCustomerName = `${firstName.trim()} ${lastName.trim()}`.trim()
     const submittedColor = hasVariants ? activeVariant?.name || color : color
 
@@ -437,7 +434,7 @@ export default function OrderForm({
       const result = await submitWebOrder({
         customerName: fullCustomerName,
         phone: cleanPhone,
-        phone2: cleanPhone2,
+        phone2: '',
         wilayaCode: selectedWilaya.code,
         wilayaName: selectedWilaya.name,
         commune, // التسمية الفرنسية الرسمية لـ EcoTrack / Anderson
@@ -727,31 +724,6 @@ export default function OrderForm({
           />
         </div>
         <FieldError id="err-phone" message={fieldErrors.phone} />
-      </div>
-
-      {/* Secondary / Confirmation Phone — clean Arabic RTL placeholder */}
-      <div className="scroll-mt-24">
-        <label htmlFor="field-phone2" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
-          رقم هاتف ثاني أو أكدي رقمك الأول
-        </label>
-        <input
-          id="field-phone2"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          value={phone2}
-          onChange={(e) => setPhone2(e.target.value)}
-          placeholder="اختياري (مثال: 0660000000)"
-          className="w-full min-h-[44px] h-12 px-3.5 rounded-xl border border-[#d4d4d4] bg-white text-sm font-bold text-[#24171f] text-right placeholder:font-normal placeholder:text-[#6c5a65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition"
-        />
-      </div>
-
-      {/* Important Notice with crisp SVG icon (no emoji) */}
-      <div className="rounded-xl bg-[#fef7e0] border border-[#b8860b]/30 px-3.5 py-2.5 flex items-start gap-2 text-right">
-        <AlertTriangle className="w-4 h-4 text-[#8a6300] shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-xs font-extrabold text-[#24171f] leading-relaxed">
-          معلومة مهمة: يتم الاتصال بكم قريباً لتأكيد الطلبية قبل الشحن.
-        </p>
       </div>
 
       {/* Wilaya Select */}
@@ -1076,6 +1048,14 @@ export default function OrderForm({
           </button>
         </div>
       )}
+
+      {/* Important Notice moved to bottom of OrderForm */}
+      <div className="rounded-xl bg-[#fef7e0] border border-[#b8860b]/30 px-3.5 py-2.5 flex items-start gap-2 text-right">
+        <AlertTriangle className="w-4 h-4 text-[#8a6300] shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-xs font-extrabold text-[#24171f] leading-relaxed">
+          معلومة مهمة: يتم الاتصال بكم قريباً لتأكيد الطلبية قبل الشحن.
+        </p>
+      </div>
     </form>
   )
 }

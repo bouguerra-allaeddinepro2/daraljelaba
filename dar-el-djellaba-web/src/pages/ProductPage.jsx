@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from '../lib/router'
-import { ArrowRight, ShoppingBag, MessageCircle } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams } from '../lib/router'
+import { ArrowRight, ShoppingBag, MessageCircle, Check } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
 import { buildWhatsAppUrl, formatDZD, formatPiecesArabic } from '../lib/format'
+import { getFirstAvailableColor } from '../data/colorSwatches'
+import {
+  findVariantByName,
+  getFirstAvailableVariant,
+  getNormalizedVariants,
+} from '../data/colorVariants'
 import { trackViewContent } from '../lib/metaPixel'
 import ImageGallery from '../components/ImageGallery'
 import OrderForm from '../components/OrderForm'
@@ -11,10 +17,13 @@ import ProductCard from '../components/ProductCard'
 
 export default function ProductPage() {
   const { ref } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [catalog, setCatalog] = useState([])
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   const [liveTotal, setLiveTotal] = useState(null)
+  const [selectedColor, setSelectedColor] = useState('')
 
   useEffect(() => {
     let active = true
@@ -42,32 +51,78 @@ export default function ProductPage() {
     [catalog, ref]
   )
 
+  const variants = useMemo(() => getNormalizedVariants(product), [product])
+  const hasVariants = variants.length > 0
+
+  const urlColor = useMemo(() => {
+    try {
+      const sp = new URLSearchParams(location.search || '')
+      return sp.get('color') || ''
+    } catch {
+      return ''
+    }
+  }, [location.search])
+
+  const activeVariant = useMemo(
+    () => (hasVariants ? findVariantByName(variants, selectedColor) || getFirstAvailableVariant(variants) : null),
+    [hasVariants, variants, selectedColor]
+  )
+
   const related = useMemo(
     () =>
       catalog
         .filter((p) => p.ref !== product?.ref && Number(p.availableQty) > 0)
-        .slice(0, 4),
+        .slice(0, 3),
     [catalog, product]
   )
 
   useEffect(() => {
-    if (product) {
-      setLiveTotal(Number(product.salePrice) || 0)
-      trackViewContent(product)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (!product) return
+    setLiveTotal(Number(product.salePrice) || 0)
+    if (hasVariants) {
+      const fromUrl = urlColor ? findVariantByName(variants, urlColor) : null
+      const chosen = fromUrl || getFirstAvailableVariant(variants)
+      setSelectedColor(chosen ? chosen.name : '')
+    } else {
+      setSelectedColor(
+        getFirstAvailableColor(product.colors || [], product.out_of_stock_colors || [])
+      )
     }
+    trackViewContent(product)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.ref])
+
+  // Keep selected color in sync when user navigates back/forward between ?color= URLs
+  useEffect(() => {
+    if (!product || !hasVariants || !urlColor) return
+    const fromUrl = findVariantByName(variants, urlColor)
+    if (fromUrl && fromUrl.name !== selectedColor) {
+      setSelectedColor(fromUrl.name)
+    }
+  }, [urlColor, product, hasVariants, variants, selectedColor])
+
+  const handleColorChange = (nextColor) => {
+    setSelectedColor(nextColor)
+    if (product && hasVariants && nextColor) {
+      const target = `/product/${encodeURIComponent(product.ref)}?color=${encodeURIComponent(nextColor)}`
+      navigate(target, { replace: true })
+    }
+  }
 
   const scrollToFirstMissingField = () => {
     const form = document.getElementById('cod-order-form')
     if (!form) return
-    const nameEl = document.getElementById('field-customer-name')
+    const firstEl = document.getElementById('field-first-name')
+    const lastEl = document.getElementById('field-last-name')
     const phoneEl = document.getElementById('field-phone')
     const communeBtn = document.getElementById('field-commune')
 
     let target = form
-    if (nameEl && nameEl.value.trim().length < 2) {
-      target = nameEl
+    if (firstEl && firstEl.value.trim().length < 2) {
+      target = firstEl
+    } else if (lastEl && lastEl.value.trim().length < 2) {
+      target = lastEl
     } else if (phoneEl && phoneEl.value.replace(/[^0-9]/g, '').length < 10) {
       target = phoneEl
     } else if (communeBtn && /اختاري/.test(communeBtn.textContent || '')) {
@@ -104,7 +159,7 @@ export default function ProductPage() {
           </h1>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6b1d45] text-white text-sm font-extrabold btn-press"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6b1d45] text-white text-sm font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة إلى المتجر</span>
@@ -114,19 +169,29 @@ export default function ProductPage() {
     )
   }
 
-  const qty = Number(product.availableQty) || 0
+  const qty = activeVariant ? Number(activeVariant.stock) || 0 : Number(product.availableQty) || 0
   const soldOut = qty <= 0
   const displayTotal = liveTotal ?? (Number(product.salePrice) || 0)
+  const galleryImages =
+    activeVariant && activeVariant.images?.length > 0
+      ? activeVariant.images
+      : product.images
+  const effectiveOutOfStock = activeVariant?.isOutOfStock
+    ? [activeVariant.name]
+    : product.out_of_stock_colors || []
+  const displayTitle = activeVariant
+    ? `${product.name} — ${activeVariant.name}`
+    : product.name
   const restockWhatsAppUrl = buildWhatsAppUrl(
-    `السلام عليكم دار الجلابة، أعلميني من فضلك عندما يتوفر الموديل:\n${product.name}\nالرقم المرجعي: #${product.ref}`
+    `السلام عليكم دار الجلابة، أعلميني من فضلك عندما يتوفر الموديل:\n${displayTitle}\nالرقم المرجعي: #${product.ref}`
   )
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-5 space-y-8 pb-24 md:pb-8">
+    <div className="max-w-5xl mx-auto px-4 py-4 space-y-8 pb-24 md:pb-8">
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#6b1d45] hover:underline"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 -mr-2 rounded-xl text-xs font-extrabold text-[#6b1d45] hover:bg-[#f5e6ee] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
         >
           <ArrowRight className="w-4 h-4" />
           <span>العودة لجميع الموديلات</span>
@@ -134,12 +199,18 @@ export default function ProductPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        {/* Gallery */}
-        <ImageGallery
-          images={product.images}
-          productName={product.name}
-          productRef={product.ref}
-        />
+        {/* Sticky gallery column on desktop */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <ImageGallery
+            key={`${product.ref}-${activeVariant?.name || 'base'}`}
+            images={galleryImages}
+            productName={displayTitle}
+            productRef={product.ref}
+            selectedColor={selectedColor}
+            colorImages={product.color_images || {}}
+            outOfStockColors={effectiveOutOfStock}
+          />
+        </div>
 
         {/* Details & COD Form */}
         <div className="space-y-4">
@@ -147,59 +218,162 @@ export default function ProductPage() {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span
-                  className="px-2.5 py-0.5 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
+                  className="px-2.5 py-1 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
                   dir="ltr"
                 >
                   #{product.ref}
                 </span>
                 {product.fabric && (
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#f5e6ee] text-[#6b1d45] text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#f5e6ee] text-[#6b1d45] text-xs font-bold">
                     {product.fabric}
                   </span>
                 )}
               </div>
               <span
-                className={`px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                   soldOut
                     ? 'bg-[#e5e0e3] text-[#6c5a65]'
                     : qty <= 5
-                    ? 'bg-[#fef3c7] text-[#b45309]'
+                    ? 'bg-[#fef3c7] text-[#8a6300]'
                     : 'bg-[#dcfce7] text-[#15803d]'
                 }`}
               >
-                {soldOut ? 'نفذت الكمية' : `متوفر (${formatPiecesArabic(qty)})`}
+                {soldOut
+                  ? activeVariant
+                    ? 'نفد هذا اللون'
+                    : 'نفذت الكمية'
+                  : `متوفر (${formatPiecesArabic(qty)})`}
               </span>
             </div>
 
-            <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{product.name}</h1>
+            <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{displayTitle}</h1>
 
-            <div className="text-2xl font-extrabold text-[#b8860b] tabular-nums">
+            <div className="text-2xl font-extrabold text-[#8a6300] tabular-nums">
               {formatDZD(product.salePrice)}
             </div>
 
+            {/* Kiabi.dz-style 'ألوان أخرى لنفس الموديل' thumbnail strip directly under the price */}
+            {hasVariants && (
+              <div className="pt-2.5 border-t border-[#6b1d45]/10 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-extrabold text-[#6b1d45]">
+                    ألوان أخرى لنفس الموديل
+                  </span>
+                  {activeVariant && (
+                    <span className="font-bold text-[#6c5a65]">
+                      {activeVariant.name}
+                      {activeVariant.isOutOfStock ? ' — نفد' : ` (${formatPiecesArabic(activeVariant.stock)})`}
+                    </span>
+                  )}
+                </div>
+                <div
+                  className="flex gap-2.5 overflow-x-auto hide-scrollbar pb-1"
+                  role="group"
+                  aria-label="ألوان أخرى لنفس الموديل"
+                >
+                  {variants.map((v) => {
+                    const selected = activeVariant?.name === v.name
+                    const thumb = v.images?.[0]
+                    return (
+                      <button
+                        key={v.name}
+                        type="button"
+                        onClick={() => handleColorChange(v.name)}
+                        aria-pressed={selected}
+                        aria-label={`${v.name}${v.isOutOfStock ? ' (نفد)' : ` (متوفر: ${v.stock})`}`}
+                        className={`relative shrink-0 w-[82px] rounded-2xl overflow-hidden border-2 bg-white text-center transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                          selected
+                            ? 'border-[#6b1d45] ring-2 ring-[#6b1d45]/25 shadow-sm'
+                            : 'border-[#e5dce1] hover:border-[#6b1d45]/45'
+                        } ${v.isOutOfStock ? 'opacity-65' : ''}`}
+                      >
+                        <div
+                          className="relative aspect-[3/4] w-full overflow-hidden flex items-center justify-center"
+                          style={{ backgroundColor: thumb ? '#f5eff2' : v.hex }}
+                        >
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={v.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-top"
+                            />
+                          ) : (
+                            <span
+                              className="w-8 h-8 rounded-full border-2 border-white/60 shadow-inner"
+                              style={{ backgroundColor: v.hex }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {selected && !v.isOutOfStock && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#6b1d45] text-white flex items-center justify-center shadow"
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                            </span>
+                          )}
+                          {v.isOutOfStock && (
+                            <span className="absolute inset-x-0 bottom-0 py-0.5 bg-[#24171f]/85 text-white text-xs font-extrabold">
+                              نفد
+                            </span>
+                          )}
+                        </div>
+                        <div className="px-1 py-1.5 flex items-center justify-center gap-1">
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                              v.isLight ? 'border border-[#24171f]/30' : 'border border-black/15'
+                            }`}
+                            style={{ backgroundColor: v.hex }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`text-xs font-extrabold leading-tight truncate ${
+                              v.isOutOfStock ? 'line-through text-[#6c5a65]' : 'text-[#24171f]'
+                            }`}
+                          >
+                            {v.name}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             {product.description && (
-              <p className="text-xs sm:text-sm text-[#6c5a65] leading-relaxed pt-1 border-t border-[#6b1d45]/10">
+              <p className="text-sm text-[#6c5a65] leading-relaxed pt-2 border-t border-[#6b1d45]/10">
                 {product.description}
               </p>
             )}
           </div>
 
-          <OrderForm product={product} onTotalChange={setLiveTotal} />
+          <OrderForm
+            key={product.ref}
+            product={product}
+            variants={variants}
+            onTotalChange={setLiveTotal}
+            selectedColor={selectedColor}
+            onColorChange={handleColorChange}
+          />
         </div>
       </div>
 
-      <TrustStrip />
+      <div id="policy-section" className="scroll-mt-24">
+        <TrustStrip />
+      </div>
 
       {/* Full Size Guide Table */}
       <section
         id="size-guide-section"
-        className="card-luxury overflow-hidden border-[#b8860b]/25 scroll-mt-20"
+        className="card-luxury overflow-hidden border-[#b8860b]/25 scroll-mt-24"
       >
         <div className="px-4 py-3.5 bg-[#6b1d45] text-white flex items-center justify-between gap-2">
           <h2 className="text-sm sm:text-base font-extrabold">
             دليل المقاسات — بالأحرف والأرقام والوزن
           </h2>
-          <span className="text-[11px] font-bold text-[#f5e6ee] bg-white/10 px-2 py-0.5 rounded-lg">
+          <span className="text-xs font-bold text-[#f5d78e] bg-white/10 px-2.5 py-0.5 rounded-lg">
             دار الجلابة
           </span>
         </div>
@@ -233,7 +407,7 @@ export default function ProductPage() {
                   <td className="py-2.5 px-3 sm:px-4 font-bold text-[#24171f] text-center tabular-nums" dir="ltr">
                     {row.num}
                   </td>
-                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#b8860b] text-center whitespace-nowrap">
+                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#8a6300] text-center whitespace-nowrap">
                     {row.weight}
                   </td>
                 </tr>
@@ -243,7 +417,7 @@ export default function ProductPage() {
         </div>
 
         <div className="px-4 py-2.5 bg-[#f8f5f7] border-t border-[#6b1d45]/10">
-          <p className="text-[11px] sm:text-xs text-[#6c5a65] leading-relaxed">
+          <p className="text-xs text-[#6c5a65] leading-relaxed">
             المقاسات تقريبية — إذا كنتِ بين مقاسين ننصح باختيار المقاس الأكبر للراحة.
           </p>
         </div>
@@ -252,7 +426,7 @@ export default function ProductPage() {
       {related.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-base font-extrabold text-[#6b1d45]">موديلات أخرى قد تعجبك</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
             {related.map((item) => (
               <ProductCard key={item.ref} product={item} />
             ))}
@@ -267,7 +441,7 @@ export default function ProductPage() {
             href={restockWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 rounded-2xl bg-[#15803d] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press"
+            className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           >
             <MessageCircle className="w-4 h-4" />
             <span>أعلميني عند التوفر عبر واتساب</span>
@@ -275,15 +449,15 @@ export default function ProductPage() {
         ) : (
           <>
             <div className="shrink-0">
-              <div className="text-[10px] font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
-              <div className="text-base font-extrabold text-[#b8860b] tabular-nums">
+              <div className="text-xs font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
+              <div className="text-base font-extrabold text-[#8a6300] tabular-nums">
                 {formatDZD(displayTotal)}
               </div>
             </div>
             <button
               type="button"
               onClick={scrollToFirstMissingField}
-              className="flex-1 h-11 rounded-2xl bg-[#b8860b] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press"
+              className="flex-1 min-h-[44px] h-11 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>اطلبي الآن</span>

@@ -62,13 +62,36 @@ export const DEMO_CATALOG = [
     availableQty: 7,
     images: [D6401_BURGUNDY, D6401_BLACK, D6401_GREEN],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    colors: ['برغندي', 'أسود', 'أخضر ملكي'],
+    colors: ['عنابي', 'أسود', 'أخضر ملكي'],
     color_images: {
-      'برغندي': D6401_BURGUNDY,
+      'عنابي': D6401_BURGUNDY,
       'أسود': D6401_BLACK,
       'أخضر ملكي': D6401_GREEN,
     },
     out_of_stock_colors: [],
+    color_variants: [
+      {
+        name: 'عنابي',
+        hex: '#6b1d45',
+        images: [D6401_BURGUNDY],
+        sizes: ['S', 'M', 'L', 'XL'],
+        stock: 4,
+      },
+      {
+        name: 'أسود',
+        hex: '#1c1917',
+        images: [D6401_BLACK],
+        sizes: ['M', 'L', 'XXL'],
+        stock: 2,
+      },
+      {
+        name: 'أخضر ملكي',
+        hex: '#0f5132',
+        images: [D6401_GREEN],
+        sizes: ['S', 'XL'],
+        stock: 1,
+      },
+    ],
     description: 'جلابة أنيقة بقماش كريب ملكي أصلي مع سفيفة يدوية متقنة ومناسبة للخرجات والمناسبات.',
     is_published: true,
   },
@@ -87,6 +110,29 @@ export const DEMO_CATALOG = [
       'بني داكن': D6658_BROWN,
     },
     out_of_stock_colors: ['أسود'],
+    color_variants: [
+      {
+        name: 'بيج',
+        hex: '#d6c3a5',
+        images: [D6658_BEIGE],
+        sizes: ['M', 'L', 'XL'],
+        stock: 3,
+      },
+      {
+        name: 'بني داكن',
+        hex: '#4a2c18',
+        images: [D6658_BROWN],
+        sizes: ['L', 'XL', 'XXL'],
+        stock: 2,
+      },
+      {
+        name: 'أسود',
+        hex: '#1c1917',
+        images: [],
+        sizes: [],
+        stock: 0,
+      },
+    ],
     description: 'كشمير دافئ وناعم بقصّة عصرية مريحة وجودة خياطة عالية.',
     is_published: true,
   },
@@ -146,6 +192,7 @@ export async function fetchPublicCatalog({ includeUnpublished = false } = {}) {
     ...item,
     color_images: item?.color_images && typeof item.color_images === 'object' ? item.color_images : {},
     out_of_stock_colors: Array.isArray(item?.out_of_stock_colors) ? item.out_of_stock_colors : [],
+    color_variants: Array.isArray(item?.color_variants) ? item.color_variants : [],
   }))
 
   return { items, demo: false }
@@ -228,15 +275,40 @@ export async function saveProductMedia(media) {
   const colorImagesObj =
     media.color_images && typeof media.color_images === 'object' ? media.color_images : {}
   const outOfStockArr = Array.isArray(media.out_of_stock_colors) ? media.out_of_stock_colors : []
+  const colorVariantsArr = Array.isArray(media.color_variants) ? media.color_variants : []
 
-  // Try full payload (color_images + out_of_stock_colors)
+  // Try full payload (color_variants + color_images + out_of_stock_colors)
   let { error } = await supabase
     .from('web_product_media')
-    .upsert({ ...basePayload, color_images: colorImagesObj, out_of_stock_colors: outOfStockArr }, { onConflict: 'model_ref' })
+    .upsert(
+      {
+        ...basePayload,
+        color_images: colorImagesObj,
+        out_of_stock_colors: outOfStockArr,
+        color_variants: colorVariantsArr,
+      },
+      { onConflict: 'model_ref' }
+    )
   if (!error) return
 
+  // Try without color_variants
+  if (String(error.message || '').includes('color_variants')) {
+    const r1 = await supabase
+      .from('web_product_media')
+      .upsert(
+        {
+          ...basePayload,
+          color_images: colorImagesObj,
+          out_of_stock_colors: outOfStockArr,
+        },
+        { onConflict: 'model_ref' }
+      )
+    error = r1.error
+    if (!error) return
+  }
+
   // Try with color_images only
-  if (String(error.message || '').includes('out_of_stock_colors')) {
+  if (String(error?.message || '').includes('out_of_stock_colors')) {
     const r2 = await supabase
       .from('web_product_media')
       .upsert({ ...basePayload, color_images: colorImagesObj }, { onConflict: 'model_ref' })
@@ -245,7 +317,11 @@ export async function saveProductMedia(media) {
   }
 
   // Final backward-compatible fallback
-  if (String(error?.message || '').includes('color_images') || String(error?.message || '').includes('out_of_stock_colors')) {
+  if (
+    String(error?.message || '').includes('color_images') ||
+    String(error?.message || '').includes('out_of_stock_colors') ||
+    String(error?.message || '').includes('color_variants')
+  ) {
     const r3 = await supabase
       .from('web_product_media')
       .upsert(basePayload, { onConflict: 'model_ref' })

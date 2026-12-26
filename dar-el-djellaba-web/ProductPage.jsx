@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from '../lib/router'
+import { Link, useLocation, useNavigate, useParams } from '../lib/router'
 import { ArrowRight, ShoppingBag, MessageCircle } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
 import { buildWhatsAppUrl, formatDZD, formatPiecesArabic } from '../lib/format'
 import { getFirstAvailableColor } from '../data/colorSwatches'
+import {
+  findVariantByName,
+  getFirstAvailableVariant,
+  getNormalizedVariants,
+} from '../data/colorVariants'
 import { trackViewContent } from '../lib/metaPixel'
 import ImageGallery from '../components/ImageGallery'
 import OrderForm from '../components/OrderForm'
@@ -12,6 +17,8 @@ import ProductCard from '../components/ProductCard'
 
 export default function ProductPage() {
   const { ref } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [catalog, setCatalog] = useState([])
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
@@ -44,6 +51,23 @@ export default function ProductPage() {
     [catalog, ref]
   )
 
+  const variants = useMemo(() => getNormalizedVariants(product), [product])
+  const hasVariants = variants.length > 0
+
+  const urlColor = useMemo(() => {
+    try {
+      const sp = new URLSearchParams(location.search || '')
+      return sp.get('color') || ''
+    } catch {
+      return ''
+    }
+  }, [location.search])
+
+  const activeVariant = useMemo(
+    () => (hasVariants ? findVariantByName(variants, selectedColor) || getFirstAvailableVariant(variants) : null),
+    [hasVariants, variants, selectedColor]
+  )
+
   const related = useMemo(
     () =>
       catalog
@@ -53,15 +77,38 @@ export default function ProductPage() {
   )
 
   useEffect(() => {
-    if (product) {
-      setLiveTotal(Number(product.salePrice) || 0)
+    if (!product) return
+    setLiveTotal(Number(product.salePrice) || 0)
+    if (hasVariants) {
+      const fromUrl = urlColor ? findVariantByName(variants, urlColor) : null
+      const chosen = fromUrl || getFirstAvailableVariant(variants)
+      setSelectedColor(chosen ? chosen.name : '')
+    } else {
       setSelectedColor(
         getFirstAvailableColor(product.colors || [], product.out_of_stock_colors || [])
       )
-      trackViewContent(product)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
+    trackViewContent(product)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.ref])
+
+  // Keep selected color in sync when user navigates back/forward between ?color= URLs
+  useEffect(() => {
+    if (!product || !hasVariants || !urlColor) return
+    const fromUrl = findVariantByName(variants, urlColor)
+    if (fromUrl && fromUrl.name !== selectedColor) {
+      setSelectedColor(fromUrl.name)
+    }
+  }, [urlColor, product, hasVariants, variants, selectedColor])
+
+  const handleColorChange = (nextColor) => {
+    setSelectedColor(nextColor)
+    if (product && hasVariants && nextColor) {
+      const target = `/product/${encodeURIComponent(product.ref)}?color=${encodeURIComponent(nextColor)}`
+      navigate(target, { replace: true })
+    }
+  }
 
   const scrollToFirstMissingField = () => {
     const form = document.getElementById('cod-order-form')
@@ -122,11 +169,21 @@ export default function ProductPage() {
     )
   }
 
-  const qty = Number(product.availableQty) || 0
+  const qty = activeVariant ? Number(activeVariant.stock) || 0 : Number(product.availableQty) || 0
   const soldOut = qty <= 0
   const displayTotal = liveTotal ?? (Number(product.salePrice) || 0)
+  const galleryImages =
+    activeVariant && activeVariant.images?.length > 0
+      ? activeVariant.images
+      : product.images
+  const effectiveOutOfStock = activeVariant?.isOutOfStock
+    ? [activeVariant.name]
+    : product.out_of_stock_colors || []
+  const displayTitle = activeVariant
+    ? `${product.name} — ${activeVariant.name}`
+    : product.name
   const restockWhatsAppUrl = buildWhatsAppUrl(
-    `السلام عليكم دار الجلابة، أعلميني من فضلك عندما يتوفر الموديل:\n${product.name}\nالرقم المرجعي: #${product.ref}`
+    `السلام عليكم دار الجلابة، أعلميني من فضلك عندما يتوفر الموديل:\n${displayTitle}\nالرقم المرجعي: #${product.ref}`
   )
 
   return (
@@ -145,13 +202,13 @@ export default function ProductPage() {
         {/* Sticky gallery column on desktop */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <ImageGallery
-            key={product.ref}
-            images={product.images}
-            productName={product.name}
+            key={`${product.ref}-${activeVariant?.name || 'base'}`}
+            images={galleryImages}
+            productName={displayTitle}
             productRef={product.ref}
             selectedColor={selectedColor}
             colorImages={product.color_images || {}}
-            outOfStockColors={product.out_of_stock_colors || []}
+            outOfStockColors={effectiveOutOfStock}
           />
         </div>
 
@@ -181,11 +238,15 @@ export default function ProductPage() {
                     : 'bg-[#dcfce7] text-[#15803d]'
                 }`}
               >
-                {soldOut ? 'نفذت الكمية' : `متوفر (${formatPiecesArabic(qty)})`}
+                {soldOut
+                  ? activeVariant
+                    ? 'نفد هذا اللون'
+                    : 'نفذت الكمية'
+                  : `متوفر (${formatPiecesArabic(qty)})`}
               </span>
             </div>
 
-            <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{product.name}</h1>
+            <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{displayTitle}</h1>
 
             <div className="text-2xl font-extrabold text-[#8a6300] tabular-nums">
               {formatDZD(product.salePrice)}
@@ -201,9 +262,10 @@ export default function ProductPage() {
           <OrderForm
             key={product.ref}
             product={product}
+            variants={variants}
             onTotalChange={setLiveTotal}
             selectedColor={selectedColor}
-            onColorChange={setSelectedColor}
+            onColorChange={handleColorChange}
           />
         </div>
       </div>

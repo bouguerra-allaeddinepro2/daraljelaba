@@ -21,6 +21,11 @@ import {
   parseColorToken,
   resolveColorImage,
 } from '../data/colorSwatches'
+import {
+  findVariantByName,
+  getAllModelSizes,
+  getFirstAvailableVariant,
+} from '../data/colorVariants'
 import COMMUNES_BY_WILAYA from '../data/communes.json'
 import COMMUNES_AR from '../data/communesAr.json'
 import {
@@ -88,12 +93,22 @@ function FieldError({ id, message }) {
 
 export default function OrderForm({
   product,
+  variants = [],
   onTotalChange,
   selectedColor,
   onColorChange,
 }) {
   const navigate = useNavigate()
-  const sizes = product.sizes?.length ? product.sizes : ['S', 'M', 'L', 'XL', 'XXL']
+  const hasVariants = Array.isArray(variants) && variants.length > 0
+  const sizes = useMemo(
+    () =>
+      hasVariants
+        ? getAllModelSizes(product, variants)
+        : product.sizes?.length
+        ? product.sizes
+        : ['S', 'M', 'L', 'XL', 'XXL'],
+    [hasVariants, product, variants]
+  )
   const colors = product.colors || []
   const colorImages = product.color_images || {}
   const outOfStockColors = Array.isArray(product.out_of_stock_colors)
@@ -110,9 +125,10 @@ export default function OrderForm({
 
   const [firstName, setFirstName] = useState(initialDraft.firstName || fallbackNames.first)
   const [lastName, setLastName] = useState(initialDraft.lastName || fallbackNames.last)
-  const [size, setSize] = useState(sizes[0] || '')
   const [internalColor, setInternalColor] = useState(() =>
-    getFirstAvailableColor(colors, outOfStockColors)
+    hasVariants
+      ? getFirstAvailableVariant(variants)?.name || ''
+      : getFirstAvailableColor(colors, outOfStockColors)
   )
   const isColorControlled = selectedColor !== undefined && typeof onColorChange === 'function'
   const color = isColorControlled ? selectedColor : internalColor
@@ -124,10 +140,45 @@ export default function OrderForm({
     }
   }
 
+  const activeVariant = useMemo(
+    () => (hasVariants ? findVariantByName(variants, color) || getFirstAvailableVariant(variants) : null),
+    [hasVariants, variants, color]
+  )
+
+  const [size, setSize] = useState(() => {
+    if (hasVariants && activeVariant) {
+      return !activeVariant.isOutOfStock ? activeVariant.sizes?.[0] || '' : ''
+    }
+    return sizes[0] || ''
+  })
+
+  const isSizeAvailable = (sz) => {
+    if (!hasVariants || !activeVariant) return true
+    if (activeVariant.isOutOfStock) return false
+    return (activeVariant.sizes || []).includes(sz)
+  }
+
   useEffect(() => {
-    setSize(sizes[0] || '')
+    if (hasVariants) {
+      const targetVar = findVariantByName(variants, color) || getFirstAvailableVariant(variants)
+      if (!targetVar || targetVar.isOutOfStock) {
+        setSize('')
+      } else if (!(targetVar.sizes || []).includes(size)) {
+        setSize(targetVar.sizes?.[0] || '')
+      }
+    } else if (!size || !sizes.includes(size)) {
+      setSize(sizes[0] || '')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [color, product?.ref, hasVariants])
+
+  useEffect(() => {
     if (!isColorControlled) {
-      setInternalColor(getFirstAvailableColor(colors, outOfStockColors))
+      setInternalColor(
+        hasVariants
+          ? getFirstAvailableVariant(variants)?.name || ''
+          : getFirstAvailableColor(colors, outOfStockColors)
+      )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.ref])
@@ -336,8 +387,10 @@ export default function OrderForm({
     if (lastName.trim().length < 2) {
       errors.lastName = 'يرجى كتابة اللقب (حرفين على الأقل).'
     }
-    if (!size) {
-      errors.size = 'يرجى اختيار المقاس.'
+    if (hasVariants && activeVariant?.isOutOfStock) {
+      errors.size = 'هذا اللون منتهي حالياً — يرجى اختيار لون آخر متوفر.'
+    } else if (!size || !isSizeAvailable(size)) {
+      errors.size = 'يرجى اختيار مقاس متوفر لهذا اللون.'
     }
     const cleanPhone = normalizeDzPhone(phone)
     if (!isValidDzPhone(cleanPhone)) {
@@ -377,6 +430,7 @@ export default function OrderForm({
 
     const cleanPhone2 = phone2.trim() ? normalizeDzPhone(phone2) : ''
     const fullCustomerName = `${firstName.trim()} ${lastName.trim()}`.trim()
+    const submittedColor = hasVariants ? activeVariant?.name || color : color
 
     setSubmitting(true)
     try {
@@ -391,7 +445,7 @@ export default function OrderForm({
         modelRef: product.ref,
         modelName: product.name,
         size,
-        color,
+        color: submittedColor,
         deliveryType,
         salePrice: Number(product.salePrice) || 0,
         deliveryFee,
@@ -501,11 +555,104 @@ export default function OrderForm({
         <FieldError id="err-last-name" message={fieldErrors.lastName} />
       </div>
 
-      {/* Size Selector — 44x44px touch targets & gap-2 */}
+      {/* Color Variants Thumbnail Switcher — shown BEFORE sizes when color_variants exist */}
+      {hasVariants && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-[#6b1d45]">
+              ألوان أخرى لنفس الموديل
+              {activeVariant ? (
+                <span className="text-xs font-bold text-[#6c5a65] mr-1.5">
+                  ({activeVariant.name}
+                  {activeVariant.isOutOfStock ? ' — نفد' : ''})
+                </span>
+              ) : null}
+            </span>
+          </div>
+          <div
+            className="flex gap-2.5 overflow-x-auto hide-scrollbar pb-1"
+            role="group"
+            aria-label="ألوان أخرى لنفس الموديل"
+          >
+            {variants.map((v) => {
+              const selected = activeVariant?.name === v.name
+              const thumb = v.images?.[0]
+              return (
+                <button
+                  key={v.name}
+                  type="button"
+                  onClick={() => setColor(v.name)}
+                  aria-pressed={selected}
+                  aria-label={`${v.name}${v.isOutOfStock ? ' (نفد)' : ` (متوفر: ${v.stock})`}`}
+                  className={`relative shrink-0 w-[78px] rounded-2xl overflow-hidden border-2 bg-white text-center transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                    selected
+                      ? 'border-[#6b1d45] ring-2 ring-[#6b1d45]/25 shadow-sm'
+                      : 'border-[#e5dce1] hover:border-[#6b1d45]/45'
+                  } ${v.isOutOfStock ? 'opacity-65' : ''}`}
+                >
+                  <div
+                    className="relative aspect-[3/4] w-full overflow-hidden flex items-center justify-center"
+                    style={{ backgroundColor: thumb ? '#f5eff2' : v.hex }}
+                  >
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={v.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <span
+                        className="w-8 h-8 rounded-full border-2 border-white/60 shadow-inner"
+                        style={{ backgroundColor: v.hex }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {selected && !v.isOutOfStock && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#6b1d45] text-white flex items-center justify-center shadow"
+                      >
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </span>
+                    )}
+                    {v.isOutOfStock && (
+                      <span className="absolute inset-x-0 bottom-0 py-0.5 bg-[#24171f]/80 text-white text-xs font-extrabold">
+                        نفد
+                      </span>
+                    )}
+                  </div>
+                  <div className="px-1.5 py-1.5 flex items-center justify-center gap-1">
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        v.isLight ? 'border border-[#24171f]/30' : 'border border-black/15'
+                      }`}
+                      style={{ backgroundColor: v.hex }}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`text-xs font-extrabold text-[#24171f] truncate ${
+                        v.isOutOfStock ? 'line-through text-[#6c5a65]' : ''
+                      }`}
+                    >
+                      {v.name}
+                    </span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Size Selector — 44x44px touch targets & gap-2 (auto-updated per selected color variant) */}
       <div id="field-size-group" className="space-y-1.5 scroll-mt-24">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-extrabold text-[#6b1d45]">
             اختاري المقاس <span className="text-[#be123c]">*</span>
+            {hasVariants && activeVariant && activeVariant.isOutOfStock && (
+              <span className="text-xs font-bold text-[#be123c] mr-1.5">(هذا اللون منتهي حالياً)</span>
+            )}
           </span>
           <button
             type="button"
@@ -521,31 +668,41 @@ export default function OrderForm({
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
-          {sizes.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setSize(s)
-                clearFieldError('size')
-              }}
-              aria-pressed={size === s}
-              className={`min-w-[48px] min-h-[44px] h-11 px-3.5 rounded-xl text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
-                size === s
-                  ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                  : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
-              }`}
-              dir="ltr"
-            >
-              {s}
-            </button>
-          ))}
+          {sizes.map((s) => {
+            const available = isSizeAvailable(s)
+            const active = size === s && available
+            return (
+              <button
+                key={s}
+                type="button"
+                disabled={!available}
+                onClick={() => {
+                  if (!available) return
+                  setSize(s)
+                  clearFieldError('size')
+                }}
+                aria-pressed={active}
+                aria-disabled={!available}
+                title={available ? s : `المقاس ${s} غير متوفر لهذا اللون`}
+                className={`min-w-[48px] min-h-[44px] h-11 px-3.5 rounded-xl text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                  !available
+                    ? 'bg-[#f4f1f3] text-[#9c8d95] border-[#e2dce0] border-dashed line-through opacity-60 cursor-not-allowed'
+                    : active
+                    ? 'bg-[#6b1d45] text-white border-[#6b1d45] btn-press'
+                    : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45] btn-press'
+                }`}
+                dir="ltr"
+              >
+                {s}
+              </button>
+            )
+          })}
         </div>
         <FieldError id="err-size" message={fieldErrors.size} />
       </div>
 
-      {/* Optional Color Selector — real color fills around the text + sold-out state */}
-      {colors.length > 0 && (
+      {/* Legacy Color Selector — shown ONLY for models without color_variants */}
+      {!hasVariants && colors.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-extrabold text-[#6b1d45]">

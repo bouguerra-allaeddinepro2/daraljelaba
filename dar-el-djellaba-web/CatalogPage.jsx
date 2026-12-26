@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X, Sparkles } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
+import { expandCatalogToVariantCards } from '../data/colorVariants'
 import ProductCard from '../components/ProductCard'
 import TrustStrip from '../components/TrustStrip'
 import InstagramIcon from '../components/InstagramIcon'
@@ -42,15 +43,18 @@ export default function CatalogPage() {
     return ['all', ...Array.from(set)]
   }, [products])
 
-  const filtered = useMemo(() => {
+  const variantCards = useMemo(() => {
+    const allCards = expandCatalogToVariantCards(products)
     const q = query.trim().toLowerCase()
-    return products.filter((p) => {
+    return allCards.filter((card) => {
+      const p = card.product
       if (fabricFilter !== 'all' && (p.fabric || '').trim() !== fabricFilter) return false
       if (!q) return true
       return (
         String(p.ref).toLowerCase().includes(q) ||
-        String(p.name).toLowerCase().includes(q) ||
-        String(p.fabric || '').toLowerCase().includes(q)
+        String(card.displayName).toLowerCase().includes(q) ||
+        String(p.fabric || '').toLowerCase().includes(q) ||
+        String(card.variant?.name || '').toLowerCase().includes(q)
       )
     })
   }, [products, fabricFilter, query])
@@ -77,14 +81,14 @@ export default function CatalogPage() {
       <div className="space-y-2.5">
         <div className="relative">
           <label htmlFor="catalog-search" className="sr-only">
-            ابحثي بالمرجع أو القماش
+            ابحثي بالمرجع أو القماش أو اللون
           </label>
           <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="catalog-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحثي بالمرجع أو القماش..."
+            placeholder="ابحثي بالمرجع أو القماش أو اللون..."
             className="w-full min-h-[44px] h-11 pr-11 pl-12 rounded-full bg-white border border-[#6b1d45]/20 text-sm font-bold placeholder:font-normal placeholder:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
           />
           {query && (
@@ -142,16 +146,17 @@ export default function CatalogPage() {
         >
           {errorMsg}
         </div>
-      ) : filtered.length === 0 ? (
+      ) : variantCards.length === 0 ? (
         <div className="card-luxury p-8 text-center text-sm text-[#6c5a65]">
           لا توجد موديلات مطابقة للبحث حالياً.
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-          {filtered.map((product, index) => (
+          {variantCards.map((card, index) => (
             <ProductCard
-              key={product.ref}
-              product={product}
+              key={card.cardKey}
+              product={card.product}
+              variantCard={card}
               priority={index < 4}
             />
           ))}

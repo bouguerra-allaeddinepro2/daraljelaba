@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 
 const RouterContext = createContext({
   pathname: '/',
+  search: '',
   state: null,
   params: {},
   navigate: () => {},
@@ -10,6 +11,7 @@ const RouterContext = createContext({
 export function BrowserRouter({ children }) {
   const [loc, setLoc] = useState(() => ({
     pathname: window.location.pathname || '/',
+    search: window.location.search || '',
     state: window.history.state?.usr ?? null,
   }))
 
@@ -17,6 +19,7 @@ export function BrowserRouter({ children }) {
     const onPop = () => {
       setLoc({
         pathname: window.location.pathname || '/',
+        search: window.location.search || '',
         state: window.history.state?.usr ?? null,
       })
     }
@@ -32,7 +35,10 @@ export function BrowserRouter({ children }) {
     } else {
       window.history.pushState({ usr }, '', target)
     }
-    setLoc({ pathname: target.split('?')[0] || '/', state: usr })
+    const qIdx = target.indexOf('?')
+    const nextPath = qIdx >= 0 ? target.slice(0, qIdx) || '/' : target || '/'
+    const nextSearch = qIdx >= 0 ? target.slice(qIdx) : ''
+    setLoc({ pathname: nextPath, search: nextSearch, state: usr })
   }, [])
 
   return (
@@ -99,8 +105,8 @@ export function useNavigate() {
 }
 
 export function useLocation() {
-  const { pathname, state } = useContext(RouterContext)
-  return { pathname, state }
+  const { pathname, search, state } = useContext(RouterContext)
+  return { pathname, search, state }
 }
 
 export function useParams() {

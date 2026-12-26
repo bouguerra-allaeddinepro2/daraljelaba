@@ -4,10 +4,13 @@ import { Sparkles } from 'lucide-react'
 import { formatDZD } from '../lib/format'
 import { isColorOutOfStock, parseColorToken, resolveColorImage } from '../data/colorSwatches'
 
-export default function ProductCard({ product, priority = false }) {
+export default function ProductCard({ product, variantCard = null, priority = false }) {
   const [previewColor, setPreviewColor] = useState('')
 
-  const qty = Number(product.availableQty) || 0
+  const isVariant = Boolean(variantCard?.isVariantCard && variantCard?.variant)
+  const activeVariant = isVariant ? variantCard.variant : null
+
+  const qty = isVariant ? Number(activeVariant.stock) || 0 : Number(product.availableQty) || 0
   const soldOut = qty <= 0
   const lowStock = !soldOut && qty <= 5
   const colors = Array.isArray(product.colors) ? product.colors : []
@@ -16,9 +19,20 @@ export default function ProductCard({ product, priority = false }) {
     ? product.out_of_stock_colors
     : []
 
-  const mappedPreview = previewColor ? resolveColorImage(colorImages, previewColor) : ''
-  const cover = mappedPreview || product.images?.[0]
-  const secondImage = !mappedPreview ? product.images?.[1] : ''
+  const mappedPreview = !isVariant && previewColor ? resolveColorImage(colorImages, previewColor) : ''
+  const cover = isVariant
+    ? variantCard.coverImage || product.images?.[0]
+    : mappedPreview || product.images?.[0]
+  const secondImage = isVariant
+    ? variantCard.secondImage || ''
+    : !mappedPreview
+    ? product.images?.[1]
+    : ''
+
+  const cardTo = isVariant
+    ? variantCard.to
+    : `/product/${encodeURIComponent(product.ref)}`
+  const cardTitle = isVariant ? variantCard.displayName : product.name
 
   const metaParts = []
   if (product.fabric && product.fabric.trim()) metaParts.push(product.fabric.trim())
@@ -26,12 +40,12 @@ export default function ProductCard({ product, priority = false }) {
   const metaText = metaParts.join(' • ')
 
   const lowStockLabel = qty === 1 ? 'آخر قطعة' : `متبقي ${qty}`
-  const visibleColors = colors.slice(0, 5)
-  const extraColors = Math.max(0, colors.length - visibleColors.length)
+  const visibleColors = isVariant ? [] : colors.slice(0, 5)
+  const extraColors = isVariant ? 0 : Math.max(0, colors.length - visibleColors.length)
 
   return (
     <Link
-      to={`/product/${encodeURIComponent(product.ref)}`}
+      to={cardTo}
       className="bg-white rounded-2xl border border-[#6b1d45]/10 shadow-[0_2px_10px_rgba(107,29,69,0.03)] overflow-hidden flex flex-col justify-between group btn-press hover:border-[#6b1d45]/25 hover:shadow-[0_6px_20px_rgba(107,29,69,0.08)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
     >
       <div>
@@ -41,7 +55,13 @@ export default function ProductCard({ product, priority = false }) {
             <>
               <img
                 src={cover}
-                alt={previewColor ? `${product.name} - ${parseColorToken(previewColor).name}` : product.name}
+                alt={
+                  isVariant
+                    ? cardTitle
+                    : previewColor
+                    ? `${product.name} - ${parseColorToken(previewColor).name}`
+                    : product.name
+                }
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : 'auto'}
                 className={`w-full h-full object-cover object-top transition duration-500 ${
@@ -53,7 +73,7 @@ export default function ProductCard({ product, priority = false }) {
               {secondImage && (
                 <img
                   src={secondImage}
-                  alt={product.name}
+                  alt={cardTitle}
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 transition duration-500"
                 />
@@ -73,8 +93,8 @@ export default function ProductCard({ product, priority = false }) {
 
           {/* Subtle bottom overlay strip ONLY when sold out */}
           {soldOut && (
-            <div className="absolute inset-x-0 bottom-0 py-1.5 bg-[#24171f]/70 backdrop-blur-[2px] text-center text-white text-xs font-bold">
-              نفذت الكمية
+            <div className="absolute inset-x-0 bottom-0 py-1.5 bg-[#24171f]/75 backdrop-blur-[2px] text-center text-white text-xs font-bold">
+              {isVariant ? 'نفد هذا اللون' : 'نفذت الكمية'}
             </div>
           )}
         </div>
@@ -90,15 +110,38 @@ export default function ProductCard({ product, priority = false }) {
             )}
           </div>
 
-          <h3 className="text-sm font-bold text-[#24171f] leading-snug line-clamp-1">
-            {product.name}
+          <h3 className="text-sm font-bold text-[#24171f] leading-snug line-clamp-2 min-h-[38px]">
+            {cardTitle}
           </h3>
 
           <div className="text-base font-extrabold text-[#24171f] tabular-nums pt-0.5">
             {formatDZD(product.salePrice)}
           </div>
 
-          {/* Interactive color swatch dots (preview linked photo without leaving catalog) */}
+          {/* Dedicated variant pill badge for color_variants cards */}
+          {isVariant && activeVariant && (
+            <div className="flex items-center gap-1.5 pt-1">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                  activeVariant.isOutOfStock ? 'opacity-60 line-through' : ''
+                }`}
+                style={{
+                  backgroundColor: activeVariant.hex,
+                  color: activeVariant.isLight ? '#24171f' : '#ffffff',
+                  borderColor: activeVariant.isLight ? 'rgba(36,23,31,0.28)' : activeVariant.hex,
+                }}
+              >
+                {activeVariant.name}
+              </span>
+              {activeVariant.sizes?.length > 0 && !activeVariant.isOutOfStock && (
+                <span className="text-xs text-[#6c5a65] truncate" dir="ltr">
+                  {activeVariant.sizes.slice(0, 4).join('·')}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Legacy interactive color swatch dots */}
           {visibleColors.length > 0 && (
             <div
               className="flex items-center gap-1.5 pt-1"
@@ -165,7 +208,7 @@ export default function ProductCard({ product, priority = false }) {
       <div className="px-3 pb-3 pt-1">
         {soldOut ? (
           <span className="w-full min-h-[44px] rounded-full bg-[#eae6e8] text-[#6c5a65] text-xs font-bold flex items-center justify-center">
-            نفذت الكمية
+            {isVariant ? 'نفد هذا اللون' : 'نفذت الكمية'}
           </span>
         ) : (
           <span className="w-full min-h-[44px] rounded-full bg-[#6b1d45] group-hover:bg-[#4f1332] text-white text-xs font-extrabold flex items-center justify-center transition">

@@ -3,6 +3,7 @@ import { Link, useParams } from '../lib/router'
 import { ArrowRight, ShoppingBag, MessageCircle } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
 import { buildWhatsAppUrl, formatDZD, formatPiecesArabic } from '../lib/format'
+import { getFirstAvailableColor } from '../data/colorSwatches'
 import { trackViewContent } from '../lib/metaPixel'
 import ImageGallery from '../components/ImageGallery'
 import OrderForm from '../components/OrderForm'
@@ -54,7 +55,9 @@ export default function ProductPage() {
   useEffect(() => {
     if (product) {
       setLiveTotal(Number(product.salePrice) || 0)
-      setSelectedColor(product.colors?.[0] || '')
+      setSelectedColor(
+        getFirstAvailableColor(product.colors || [], product.out_of_stock_colors || [])
+      )
       trackViewContent(product)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
@@ -148,6 +151,7 @@ export default function ProductPage() {
             productRef={product.ref}
             selectedColor={selectedColor}
             colorImages={product.color_images || {}}
+            outOfStockColors={product.out_of_stock_colors || []}
           />
         </div>
 

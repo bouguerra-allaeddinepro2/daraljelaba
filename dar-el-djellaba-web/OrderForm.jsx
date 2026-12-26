@@ -11,10 +11,16 @@ import {
   ChevronDown,
   MessageCircle,
   ArrowLeft,
+  Check,
   X,
 } from 'lucide-react'
 import { WILAYAS, WILAYA_MAP } from '../data/wilayas'
-import { parseColorToken, resolveColorImage } from '../data/colorSwatches'
+import {
+  getFirstAvailableColor,
+  isColorOutOfStock,
+  parseColorToken,
+  resolveColorImage,
+} from '../data/colorSwatches'
 import COMMUNES_BY_WILAYA from '../data/communes.json'
 import COMMUNES_AR from '../data/communesAr.json'
 import {
@@ -90,6 +96,9 @@ export default function OrderForm({
   const sizes = product.sizes?.length ? product.sizes : ['S', 'M', 'L', 'XL', 'XXL']
   const colors = product.colors || []
   const colorImages = product.color_images || {}
+  const outOfStockColors = Array.isArray(product.out_of_stock_colors)
+    ? product.out_of_stock_colors
+    : []
 
   const initialDraft = useMemo(() => readDraft(), [])
   const fallbackNames = useMemo(() => {
@@ -102,7 +111,9 @@ export default function OrderForm({
   const [firstName, setFirstName] = useState(initialDraft.firstName || fallbackNames.first)
   const [lastName, setLastName] = useState(initialDraft.lastName || fallbackNames.last)
   const [size, setSize] = useState(sizes[0] || '')
-  const [internalColor, setInternalColor] = useState(colors[0] || '')
+  const [internalColor, setInternalColor] = useState(() =>
+    getFirstAvailableColor(colors, outOfStockColors)
+  )
   const isColorControlled = selectedColor !== undefined && typeof onColorChange === 'function'
   const color = isColorControlled ? selectedColor : internalColor
   const setColor = (next) => {
@@ -116,7 +127,7 @@ export default function OrderForm({
   useEffect(() => {
     setSize(sizes[0] || '')
     if (!isColorControlled) {
-      setInternalColor(colors[0] || '')
+      setInternalColor(getFirstAvailableColor(colors, outOfStockColors))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.ref])
@@ -533,15 +544,16 @@ export default function OrderForm({
         <FieldError id="err-size" message={fieldErrors.size} />
       </div>
 
-      {/* Optional Color Selector — visual circular swatches synced with ImageGallery */}
+      {/* Optional Color Selector — real color fills around the text + sold-out state */}
       {colors.length > 0 && (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-extrabold text-[#6b1d45]">
               اللون
               {color ? (
                 <span className="text-xs font-bold text-[#6c5a65] mr-1.5">
-                  ({parseColorToken(color).name})
+                  ({parseColorToken(color).name}
+                  {isColorOutOfStock(outOfStockColors, color) ? ' — نفد' : ''})
                 </span>
               ) : null}
             </span>
@@ -550,28 +562,61 @@ export default function OrderForm({
             {colors.map((c) => {
               const sw = parseColorToken(c)
               const active = color === c
+              const outOfStock = isColorOutOfStock(outOfStockColors, c)
               const hasImg = Boolean(resolveColorImage(colorImages, c))
+              const textColor = sw.isLight ? '#24171f' : '#ffffff'
+              const borderColor = outOfStock
+                ? 'rgba(190, 18, 60, 0.55)'
+                : active
+                ? '#24171f'
+                : sw.isLight
+                ? 'rgba(36, 23, 31, 0.28)'
+                : sw.hex
+
               return (
                 <button
                   key={c}
                   type="button"
-                  onClick={() => setColor(c)}
+                  disabled={outOfStock}
+                  onClick={() => {
+                    if (!outOfStock) setColor(c)
+                  }}
                   aria-pressed={active}
-                  aria-label={`اختيار اللون ${sw.name}${hasImg ? ' (مع صورة)' : ''}`}
-                  className={`min-h-[44px] h-11 px-3 rounded-full text-xs font-bold border inline-flex items-center gap-2 transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
-                    active
-                      ? 'bg-[#f5e6ee] text-[#6b1d45] border-[#6b1d45] ring-2 ring-[#6b1d45]/25'
-                      : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]/60'
+                  aria-disabled={outOfStock}
+                  aria-label={
+                    outOfStock
+                      ? `اللون ${sw.name} (نفد من المخزون)`
+                      : `اختيار اللون ${sw.name}${hasImg ? ' (مع صورة)' : ''}`
+                  }
+                  style={{
+                    backgroundColor: sw.hex,
+                    color: textColor,
+                    borderColor,
+                    borderStyle: outOfStock ? 'dashed' : 'solid',
+                  }}
+                  className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border-2 inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-2 ${
+                    outOfStock
+                      ? 'opacity-50 cursor-not-allowed'
+                      : active
+                      ? 'ring-2 ring-[#6b1d45] ring-offset-2 shadow-md scale-[1.03] btn-press'
+                      : 'shadow-sm hover:opacity-95 btn-press'
                   }`}
                 >
-                  <span
-                    className={`w-5 h-5 rounded-full shrink-0 transition ${
-                      sw.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
-                    } ${active ? 'ring-2 ring-white ring-offset-1 ring-offset-[#6b1d45]' : ''}`}
-                    style={{ backgroundColor: sw.hex }}
-                    aria-hidden="true"
-                  />
-                  <span>{sw.name}</span>
+                  {active && !outOfStock && (
+                    <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" aria-hidden="true" />
+                  )}
+                  <span className={outOfStock ? 'line-through' : ''}>{sw.name}</span>
+                  {outOfStock && (
+                    <span
+                      className="px-1.5 py-0.5 rounded-full text-xs font-extrabold leading-none"
+                      style={{
+                        backgroundColor: sw.isLight ? 'rgba(190,18,60,0.16)' : 'rgba(0,0,0,0.45)',
+                        color: sw.isLight ? '#9f1239' : '#ffffff',
+                      }}
+                    >
+                      نفد
+                    </span>
+                  )}
                 </button>
               )
             })}

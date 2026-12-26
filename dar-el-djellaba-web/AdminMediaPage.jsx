@@ -23,7 +23,12 @@ import {
 } from '../lib/supabase'
 import { compressImageToWebP } from '../lib/imageCompress'
 import { formatDZD } from '../lib/format'
-import { PRESET_COLORS, normalizeColorKey, parseColorToken } from '../data/colorSwatches'
+import {
+  PRESET_COLORS,
+  isColorOutOfStock,
+  normalizeColorKey,
+  parseColorToken,
+} from '../data/colorSwatches'
 
 const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL', 'مقاس موحّد (Standard)']
 
@@ -63,6 +68,7 @@ export default function AdminMediaPage() {
           sizes: Array.isArray(m.sizes) && m.sizes.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
           colors: Array.isArray(m.colors) ? m.colors : [],
           color_images: m.color_images && typeof m.color_images === 'object' ? { ...m.color_images } : {},
+          out_of_stock_colors: Array.isArray(m.out_of_stock_colors) ? m.out_of_stock_colors : [],
         }))
       )
     } catch (err) {
@@ -116,10 +122,27 @@ export default function AdminMediaPage() {
       const nextMap = { ...(m.color_images || {}) }
       delete nextMap[existing]
       delete nextMap[preset.name]
-      updateLocalModel(m.ref, { colors: nextColors, color_images: nextMap })
+      const nextOos = (m.out_of_stock_colors || []).filter(
+        (c) => normalizeColorKey(c) !== key
+      )
+      updateLocalModel(m.ref, {
+        colors: nextColors,
+        color_images: nextMap,
+        out_of_stock_colors: nextOos,
+      })
     } else {
       updateLocalModel(m.ref, { colors: [...m.colors, `${preset.name}|${preset.hex}`] })
     }
+  }
+
+  const toggleColorOutOfStock = (m, rawColor) => {
+    const key = normalizeColorKey(rawColor)
+    const cur = Array.isArray(m.out_of_stock_colors) ? m.out_of_stock_colors : []
+    const isOut = cur.some((c) => normalizeColorKey(c) === key)
+    const nextOos = isOut
+      ? cur.filter((c) => normalizeColorKey(c) !== key)
+      : [...cur, rawColor]
+    updateLocalModel(m.ref, { out_of_stock_colors: nextOos })
   }
 
   const addCustomColor = (m) => {
@@ -146,7 +169,14 @@ export default function AdminMediaPage() {
       }
       void url
     }
-    updateLocalModel(m.ref, { colors: nextColors, color_images: nextMap })
+    const nextOos = (m.out_of_stock_colors || []).filter(
+      (c) => normalizeColorKey(c) !== normalizeColorKey(rawColor)
+    )
+    updateLocalModel(m.ref, {
+      colors: nextColors,
+      color_images: nextMap,
+      out_of_stock_colors: nextOos,
+    })
   }
 
   const getLinkedColorForUrl = (m, url) => {
@@ -231,6 +261,7 @@ export default function AdminMediaPage() {
         images: m.images || [],
         sizes: m.sizes?.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
         colors: m.colors || [],
+        out_of_stock_colors: m.out_of_stock_colors || [],
         color_images: m.color_images || {},
         description: m.description || '',
         is_published: m.is_published !== false,
@@ -545,35 +576,60 @@ export default function AdminMediaPage() {
                     الألوان المتوفرة ({m.colors.length})
                   </span>
 
-                  {/* Active selected colors */}
+                  {/* Active selected colors with 1-tap out-of-stock toggle */}
                   {m.colors.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {m.colors.map((c) => {
-                        const sw = parseColorToken(c)
-                        return (
-                          <span
-                            key={c}
-                            className="min-h-[38px] px-3 rounded-full bg-[#f5e6ee] border border-[#6b1d45]/30 text-xs font-bold text-[#6b1d45] inline-flex items-center gap-1.5"
-                          >
+                    <div className="space-y-1.5">
+                      <p className="text-xs text-[#6c5a65]">
+                        اضغطي على زر الحالة بجانب أي لون لتعيينه <span className="font-bold text-[#be123c]">نفد اللون</span> أو <span className="font-bold text-[#15803d]">متوفر</span>:
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {m.colors.map((c) => {
+                          const sw = parseColorToken(c)
+                          const soldOut = isColorOutOfStock(m.out_of_stock_colors, c)
+                          return (
                             <span
-                              className={`w-4 h-4 rounded-full shrink-0 ${
-                                sw.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
+                              key={c}
+                              className={`min-h-[40px] pr-1.5 pl-1.5 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition ${
+                                soldOut
+                                  ? 'bg-[#fff1f2] border-[#be123c]/40 border-dashed text-[#881337]'
+                                  : 'bg-white border-[#e5dce1] text-[#24171f] shadow-2xs'
                               }`}
-                              style={{ backgroundColor: sw.hex }}
-                              aria-hidden="true"
-                            />
-                            <span>{sw.name}</span>
-                            <button
-                              type="button"
-                              onClick={() => removeColor(m, c)}
-                              aria-label={`حذف اللون ${sw.name}`}
-                              className="w-5 h-5 rounded-full hover:bg-[#6b1d45]/15 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
                             >
-                              <X className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-                          </span>
-                        )
-                      })}
+                              <span
+                                className={`min-h-[30px] px-2.5 rounded-full inline-flex items-center gap-1.5 border ${
+                                  soldOut ? 'opacity-55 line-through' : ''
+                                } ${
+                                  sw.isLight ? 'border-[#24171f]/30 text-[#24171f]' : 'border-black/10 text-white'
+                                }`}
+                                style={{ backgroundColor: sw.hex }}
+                              >
+                                <span>{sw.name}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleColorOutOfStock(m, c)}
+                                aria-pressed={soldOut}
+                                aria-label={soldOut ? `إرجاع اللون ${sw.name} متوفر` : `تحديد اللون ${sw.name} كمنتهي`}
+                                className={`min-h-[30px] px-2.5 rounded-full text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                                  soldOut
+                                    ? 'bg-[#be123c] text-white hover:bg-[#9f1239]'
+                                    : 'bg-[#ecfdf5] text-[#15803d] border border-[#bbf7d0] hover:bg-[#dcfce7]'
+                                }`}
+                              >
+                                {soldOut ? 'نفد' : 'متوفر'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeColor(m, c)}
+                                aria-label={`حذف اللون ${sw.name}`}
+                                className="w-7 h-7 rounded-full text-[#6c5a65] hover:bg-[#6b1d45]/10 hover:text-[#6b1d45] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                              >
+                                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </span>
+                          )
+                        })}
+                      </div>
                     </div>
                   )}
 
@@ -583,20 +639,33 @@ export default function AdminMediaPage() {
                       const active = m.colors.some(
                         (c) => normalizeColorKey(c) === normalizeColorKey(preset.name)
                       )
+                      const presetSw = parseColorToken(preset.name)
+                      const activeStyle = active
+                        ? { backgroundColor: preset.hex, borderColor: presetSw.isLight ? '#24171f' : preset.hex }
+                        : undefined
                       return (
                         <button
                           key={preset.name}
                           type="button"
                           onClick={() => togglePresetColor(m, preset)}
                           aria-pressed={active}
-                          className={`min-h-[36px] px-2.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                          style={activeStyle}
+                          className={`min-h-[38px] px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
                             active
-                              ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
+                              ? presetSw.isLight
+                                ? 'text-[#24171f] shadow-xs ring-1 ring-[#6b1d45]/30'
+                                : 'text-white shadow-xs ring-1 ring-[#6b1d45]/30'
                               : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]/50'
                           }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                            className={`w-3.5 h-3.5 rounded-full shrink-0 ${
+                              active
+                                ? presetSw.isLight
+                                  ? 'border border-[#24171f]/40'
+                                  : 'border border-white/70'
+                                : 'border border-black/20'
+                            }`}
                             style={{ backgroundColor: preset.hex }}
                             aria-hidden="true"
                           />

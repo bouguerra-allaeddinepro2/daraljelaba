@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Sparkles, Maximize2, X } from 'lucide-react'
-import { parseColorToken, resolveColorImage } from '../data/colorSwatches'
+import { isColorOutOfStock, parseColorToken, resolveColorImage } from '../data/colorSwatches'
 
 export default function ImageGallery({
   images = [],
@@ -8,6 +8,7 @@ export default function ImageGallery({
   productRef,
   selectedColor = '',
   colorImages = {},
+  outOfStockColors = [],
 }) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [lightbox, setLightbox] = useState(false)
@@ -15,6 +16,7 @@ export default function ImageGallery({
   const hasImages = images && images.length > 0
   const mappedUrl = resolveColorImage(colorImages, selectedColor)
   const parsedColor = selectedColor ? parseColorToken(selectedColor) : null
+  const colorSoldOut = isColorOutOfStock(outOfStockColors, selectedColor)
 
   // Switch displayed image smoothly whenever the shopper picks a color mapped to an image
   useEffect(() => {
@@ -96,7 +98,7 @@ export default function ImageGallery({
         {parsedColor && parsedColor.name && (
           <div
             aria-live="polite"
-            className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/92 backdrop-blur-sm shadow-sm border border-[#6b1d45]/12 flex items-center gap-2 text-xs font-extrabold text-[#24171f]"
+            className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-sm border border-[#6b1d45]/15 flex items-center gap-2 text-xs font-extrabold text-[#24171f]"
           >
             <span
               className={`w-3.5 h-3.5 rounded-full shrink-0 ${
@@ -105,7 +107,14 @@ export default function ImageGallery({
               style={{ backgroundColor: parsedColor.hex }}
               aria-hidden="true"
             />
-            <span>{mappedUrl ? parsedColor.name : `اللون المختار: ${parsedColor.name}`}</span>
+            <span className={colorSoldOut ? 'line-through text-[#6c5a65]' : ''}>
+              {mappedUrl ? parsedColor.name : `اللون المختار: ${parsedColor.name}`}
+            </span>
+            {colorSoldOut && (
+              <span className="px-1.5 py-0.5 rounded-full bg-[#ffe4e6] text-[#be123c] text-xs font-extrabold">
+                نفد
+              </span>
+            )}
           </div>
         )}
 

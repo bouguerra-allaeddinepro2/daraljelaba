@@ -164,3 +164,18 @@ export function resolveColorImage(colorImages, color) {
   }
   return ''
 }
+
+export function isColorOutOfStock(outOfStockColors, color) {
+  if (!Array.isArray(outOfStockColors) || outOfStockColors.length === 0 || !color) {
+    return false
+  }
+  const targetKey = normalizeColorKey(color)
+  if (!targetKey) return false
+  return outOfStockColors.some((c) => normalizeColorKey(c) === targetKey)
+}
+
+export function getFirstAvailableColor(colors, outOfStockColors) {
+  if (!Array.isArray(colors) || colors.length === 0) return ''
+  const available = colors.find((c) => !isColorOutOfStock(outOfStockColors, c))
+  return available || colors[0] || ''
+}

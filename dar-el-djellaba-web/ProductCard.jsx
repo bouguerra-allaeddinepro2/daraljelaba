@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from '../lib/router'
 import { Sparkles } from 'lucide-react'
 import { formatDZD } from '../lib/format'
-import { parseColorToken, resolveColorImage } from '../data/colorSwatches'
+import { isColorOutOfStock, parseColorToken, resolveColorImage } from '../data/colorSwatches'
 
 export default function ProductCard({ product, priority = false }) {
   const [previewColor, setPreviewColor] = useState('')
@@ -12,6 +12,9 @@ export default function ProductCard({ product, priority = false }) {
   const lowStock = !soldOut && qty <= 5
   const colors = Array.isArray(product.colors) ? product.colors : []
   const colorImages = product.color_images || {}
+  const outOfStockColors = Array.isArray(product.out_of_stock_colors)
+    ? product.out_of_stock_colors
+    : []
 
   const mappedPreview = previewColor ? resolveColorImage(colorImages, previewColor) : ''
   const cover = mappedPreview || product.images?.[0]
@@ -104,13 +107,18 @@ export default function ProductCard({ product, priority = false }) {
               {visibleColors.map((rawColor) => {
                 const sw = parseColorToken(rawColor)
                 const isSelected = previewColor === rawColor
+                const colorGone = isColorOutOfStock(outOfStockColors, rawColor)
                 const hasImg = Boolean(resolveColorImage(colorImages, rawColor))
                 return (
                   <button
                     key={rawColor}
                     type="button"
-                    title={sw.name}
-                    aria-label={`معاينة لون ${sw.name}`}
+                    title={colorGone ? `${sw.name} (نفد)` : sw.name}
+                    aria-label={
+                      colorGone
+                        ? `اللون ${sw.name} نفد من المخزون`
+                        : `معاينة لون ${sw.name}`
+                    }
                     aria-pressed={isSelected}
                     onMouseEnter={() => {
                       if (hasImg) setPreviewColor(rawColor)
@@ -120,18 +128,26 @@ export default function ProductCard({ product, priority = false }) {
                       e.stopPropagation()
                       setPreviewColor((prev) => (prev === rawColor ? '' : rawColor))
                     }}
-                    className={`w-5 h-5 rounded-full flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                    className={`relative w-6 h-6 rounded-full flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                      colorGone ? 'opacity-45' : ''
+                    } ${
                       isSelected
                         ? 'ring-2 ring-[#6b1d45] ring-offset-1 scale-110'
                         : 'hover:scale-110'
                     }`}
                   >
                     <span
-                      className={`w-3.5 h-3.5 rounded-full block ${
+                      className={`w-4 h-4 rounded-full block ${
                         sw.isLight ? 'border border-[#24171f]/35' : 'border border-black/15'
                       }`}
                       style={{ backgroundColor: sw.hex }}
                     />
+                    {colorGone && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute w-5 h-[2px] bg-[#be123c] rotate-45 rounded-full"
+                      />
+                    )}
                   </button>
                 )
               })}

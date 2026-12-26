@@ -68,6 +68,7 @@ export const DEMO_CATALOG = [
       'أسود': D6401_BLACK,
       'أخضر ملكي': D6401_GREEN,
     },
+    out_of_stock_colors: [],
     description: 'جلابة أنيقة بقماش كريب ملكي أصلي مع سفيفة يدوية متقنة ومناسبة للخرجات والمناسبات.',
     is_published: true,
   },
@@ -85,6 +86,7 @@ export const DEMO_CATALOG = [
       'بيج': D6658_BEIGE,
       'بني داكن': D6658_BROWN,
     },
+    out_of_stock_colors: ['أسود'],
     description: 'كشمير دافئ وناعم بقصّة عصرية مريحة وجودة خياطة عالية.',
     is_published: true,
   },
@@ -102,6 +104,7 @@ export const DEMO_CATALOG = [
       'عنابي': D6512_BURGUNDY,
       'أزرق ليلي': D6512_NAVY,
     },
+    out_of_stock_colors: [],
     description: 'قطيفة فاخرة بتفاصيل ذهبية راقية تمنحك إطلالة مميزة في المناسبات.',
     is_published: true,
   },
@@ -119,6 +122,7 @@ export const DEMO_CATALOG = [
       'أبيض عاجي': D6104_IVORY,
       'وردي ناعم': D6104_PINK,
     },
+    out_of_stock_colors: [],
     description: 'قماش خفيف ومريح للاستعمال اليومي مع لمسة تقليدية أنيقة.',
     is_published: true,
   },
@@ -141,6 +145,7 @@ export async function fetchPublicCatalog({ includeUnpublished = false } = {}) {
   const items = (data || []).map((item) => ({
     ...item,
     color_images: item?.color_images && typeof item.color_images === 'object' ? item.color_images : {},
+    out_of_stock_colors: Array.isArray(item?.out_of_stock_colors) ? item.out_of_stock_colors : [],
   }))
 
   return { items, demo: false }
@@ -220,24 +225,32 @@ export async function saveProductMedia(media) {
     updated_at: new Date().toISOString(),
   }
 
-  const withColorImages = {
-    ...basePayload,
-    color_images: media.color_images && typeof media.color_images === 'object' ? media.color_images : {},
-  }
+  const colorImagesObj =
+    media.color_images && typeof media.color_images === 'object' ? media.color_images : {}
+  const outOfStockArr = Array.isArray(media.out_of_stock_colors) ? media.out_of_stock_colors : []
 
-  const { error } = await supabase
+  // Try full payload (color_images + out_of_stock_colors)
+  let { error } = await supabase
     .from('web_product_media')
-    .upsert(withColorImages, { onConflict: 'model_ref' })
-
+    .upsert({ ...basePayload, color_images: colorImagesObj, out_of_stock_colors: outOfStockArr }, { onConflict: 'model_ref' })
   if (!error) return
 
-  // توافق رجعي تلقائي إذا لم يُشغّل تحديث color_images في Supabase بعد
-  if (String(error.message || '').includes('color_images')) {
-    const { error: fallbackErr } = await supabase
+  // Try with color_images only
+  if (String(error.message || '').includes('out_of_stock_colors')) {
+    const r2 = await supabase
+      .from('web_product_media')
+      .upsert({ ...basePayload, color_images: colorImagesObj }, { onConflict: 'model_ref' })
+    error = r2.error
+    if (!error) return
+  }
+
+  // Final backward-compatible fallback
+  if (String(error?.message || '').includes('color_images') || String(error?.message || '').includes('out_of_stock_colors')) {
+    const r3 = await supabase
       .from('web_product_media')
       .upsert(basePayload, { onConflict: 'model_ref' })
-    if (!fallbackErr) return
-    throw new Error(fallbackErr.message || 'فشل حفظ بيانات الموديل')
+    if (!r3.error) return
+    throw new Error(r3.error.message || 'فشل حفظ بيانات الموديل')
   }
 
   throw new Error(error.message || 'فشل حفظ بيانات الموديل')

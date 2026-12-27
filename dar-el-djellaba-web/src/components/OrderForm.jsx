@@ -499,7 +499,23 @@ export default function OrderForm({
         },
       })
     } catch (err) {
-      setErrorMsg(err?.message || 'حدث خطأ أثناء إرسال الطلبية، يرجى المحاولة مجدداً.')
+      const errText = err?.message || 'حدث خطأ أثناء إرسال الطلبية، يرجى المحاولة مجدداً.'
+      setErrorMsg(errText)
+      try {
+        fetch('/api/report-error', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            key: `order-submit:${product.ref}`,
+            source: 'نموذج الطلب (OrderForm)',
+            title: 'فشل تسجيل طلبية من الموقع!',
+            details: `موديل #${product.ref} | ولاية ${selectedWilaya?.code || ''} | ${errText}`,
+          }),
+        }).catch(() => {})
+      } catch {
+        // تجاهل خطأ الإبلاغ حتى لا يؤثر على الواجهة
+      }
     } finally {
       setSubmitting(false)
     }

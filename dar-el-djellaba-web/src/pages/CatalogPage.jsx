@@ -64,10 +64,10 @@ export default function CatalogPage() {
     <div id="catalog-top" className="max-w-6xl mx-auto px-3.5 sm:px-4 pt-3.5 pb-6 space-y-5">
       {/* Compact editorial heading (products appear immediately above the fold) */}
       <div className="text-center space-y-1">
-        <h1 className="text-lg sm:text-xl font-extrabold text-[#6b1d45]">
+        <h1 className="text-lg sm:text-xl font-extrabold text-[#162447]">
           تشكيلة دار الجلابة
         </h1>
-        <p className="text-xs text-[#6c5a65]">
+        <p className="text-xs text-[#5b6475]">
           صور حقيقية 100% • توصيل 58 ولاية • الدفع عند الاستلام مع حق المعاينة
         </p>
       </div>
@@ -84,20 +84,20 @@ export default function CatalogPage() {
           <label htmlFor="catalog-search" className="sr-only">
             ابحثي بالمرجع أو القماش أو اللون
           </label>
-          <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#5b6475] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="catalog-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحثي بالمرجع أو القماش أو اللون..."
-            className="w-full min-h-[44px] h-11 pr-11 pl-12 rounded-full bg-white border border-[#6b1d45]/20 text-sm font-bold placeholder:font-normal placeholder:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="w-full min-h-[44px] h-11 pr-11 pl-12 rounded-full bg-white border border-[#162447]/20 text-sm font-bold placeholder:font-normal placeholder:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="مسح البحث"
-              className="absolute left-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full text-[#6c5a65] hover:bg-[#f5e6ee] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+              className="absolute left-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full text-[#5b6475] hover:bg-[#f2efea] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -112,10 +112,10 @@ export default function CatalogPage() {
                 key={f}
                 type="button"
                 onClick={() => setFabricFilter(f)}
-                className={`shrink-0 min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                className={`shrink-0 min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 ${
                   active
-                    ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                    : 'bg-white text-[#6c5a65] border-[#6b1d45]/20 hover:border-[#6b1d45]/45'
+                    ? 'bg-[#162447] text-white border-[#162447]'
+                    : 'bg-white text-[#5b6475] border-[#162447]/20 hover:border-[#162447]/45'
                 }`}
               >
                 {f === 'all' ? 'الكل' : f}
@@ -129,13 +129,13 @@ export default function CatalogPage() {
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="bg-white rounded-2xl border border-[#6b1d45]/8 overflow-hidden animate-pulse">
-              <div className="aspect-[3/4] bg-[#eadde4]" />
+            <div key={n} className="bg-white rounded-2xl border border-[#162447]/8 overflow-hidden animate-pulse">
+              <div className="aspect-[3/4] bg-[#e5e0d8]" />
               <div className="p-3 space-y-2">
-                <div className="h-3 bg-[#eadde4] rounded w-1/2" />
-                <div className="h-4 bg-[#eadde4] rounded w-4/5" />
-                <div className="h-4 bg-[#eadde4] rounded w-2/5" />
-                <div className="h-11 bg-[#eadde4] rounded-full w-full" />
+                <div className="h-3 bg-[#e5e0d8] rounded w-1/2" />
+                <div className="h-4 bg-[#e5e0d8] rounded w-4/5" />
+                <div className="h-4 bg-[#e5e0d8] rounded w-2/5" />
+                <div className="h-11 bg-[#e5e0d8] rounded-full w-full" />
               </div>
             </div>
           ))}
@@ -148,7 +148,7 @@ export default function CatalogPage() {
           {errorMsg}
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="card-luxury p-8 text-center text-sm text-[#6c5a65]">
+        <div className="card-luxury p-8 text-center text-sm text-[#5b6475]">
           لا توجد موديلات مطابقة للبحث حالياً.
         </div>
       ) : (
@@ -169,7 +169,7 @@ export default function CatalogPage() {
       </div>
 
       {/* Brand Story / Hero moved cleanly BELOW the catalog above the Footer */}
-      <section className="rounded-3xl bg-gradient-to-l from-[#6b1d45] to-[#4f1332] text-white p-5 sm:p-7 shadow-sm border border-[#b8860b]/30">
+      <section className="rounded-3xl bg-gradient-to-l from-[#162447] to-[#0d162e] text-white p-5 sm:p-7 shadow-sm border border-[#b8860b]/30">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-[#f5d78e] text-xs font-extrabold">
@@ -187,7 +187,7 @@ export default function CatalogPage() {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] h-11 px-5 rounded-full bg-white text-[#6b1d45] hover:bg-[#fef7e0] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0 transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d78e]"
+            className="min-h-[44px] h-11 px-5 rounded-full bg-white text-[#162447] hover:bg-[#fef7e0] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0 transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d78e]"
           >
             <InstagramIcon className="w-4 h-4" />
             <span>تابعينا على إنستغرام</span>

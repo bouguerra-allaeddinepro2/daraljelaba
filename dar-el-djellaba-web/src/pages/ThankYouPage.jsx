@@ -18,44 +18,44 @@ export default function ThankYouPage() {
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-xl font-extrabold text-[#6b1d45]">تم استلام طلبيتك بنجاح!</h1>
-          <p className="text-xs sm:text-sm text-[#6c5a65] leading-relaxed">
+          <h1 className="text-xl font-extrabold text-[#162447]">تم استلام طلبيتك بنجاح!</h1>
+          <p className="text-xs sm:text-sm text-[#5b6475] leading-relaxed">
             راح نراسلوك قريباً عبر الهاتف أو الواتساب لتأكيد طلبيتك قبل الشحن، ولا تقدري{' '}
             <strong className="text-[#15803d]">تأكدي الطلبية من واتساب مباشرة</strong> الآن.
           </p>
         </div>
 
         {order && (
-          <div className="rounded-2xl bg-[#f8f5f7] p-4 text-right space-y-2 text-xs border border-[#6b1d45]/10">
+          <div className="rounded-2xl bg-[#faf8f5] p-4 text-right space-y-2 text-xs border border-[#162447]/10">
             <div className="flex items-center justify-between">
-              <span className="text-[#6c5a65]">رقم الطلب:</span>
-              <span className="font-extrabold text-[#6b1d45]" dir="ltr">
+              <span className="text-[#5b6475]">رقم الطلب:</span>
+              <span className="font-extrabold text-[#162447]" dir="ltr">
                 {order.orderId}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6c5a65]">الموديل:</span>
-              <span className="font-extrabold text-[#24171f] truncate">
+              <span className="text-[#5b6475]">الموديل:</span>
+              <span className="font-extrabold text-[#111827] truncate">
                 #{order.modelRef} — {order.modelName}
               </span>
             </div>
             {order.size && (
               <div className="flex items-center justify-between">
-                <span className="text-[#6c5a65]">المقاس / اللون:</span>
-                <span className="font-bold text-[#24171f]">
+                <span className="text-[#5b6475]">المقاس / اللون:</span>
+                <span className="font-bold text-[#111827]">
                   {order.size} {order.color ? `• ${order.color}` : ''}
                 </span>
               </div>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-[#6c5a65]">الولاية والتوصيل:</span>
-              <span className="font-bold text-[#24171f]">
+              <span className="text-[#5b6475]">الولاية والتوصيل:</span>
+              <span className="font-bold text-[#111827]">
                 {order.wilayaCode} {order.wilayaName} ({order.deliveryType === 'stopdesk' ? 'Stop Desk' : 'منزل'})
               </span>
             </div>
-            <div className="pt-2 border-t border-[#6b1d45]/10 flex items-center justify-between text-sm">
-              <span className="font-extrabold text-[#6b1d45]">المجموع عند الاستلام:</span>
-              <span className="font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
+            <div className="pt-2 border-t border-[#162447]/10 flex items-center justify-between text-sm">
+              <span className="font-extrabold text-[#162447]">المجموع عند الاستلام:</span>
+              <span className="font-extrabold text-[#162447] tabular-nums" dir="ltr">
                 {formatDZD(order.codTotal)}
               </span>
             </div>
@@ -75,7 +75,7 @@ export default function ThankYouPage() {
 
           <Link
             to="/"
-            className="w-full h-11 rounded-2xl bg-[#f5e6ee] text-[#6b1d45] text-xs font-extrabold flex items-center justify-center gap-1.5 btn-press"
+            className="w-full h-11 rounded-2xl bg-[#f2efea] text-[#162447] text-xs font-extrabold flex items-center justify-center gap-1.5 btn-press"
           >
             <ArrowRight className="w-4 h-4" />
             <span>تصفّح المزيد من الجلابات</span>

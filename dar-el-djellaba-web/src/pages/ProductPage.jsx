@@ -139,11 +139,11 @@ export default function ProductPage() {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
-          <div className="aspect-[4/5] md:aspect-[3/4] rounded-2xl bg-[#eadde4]" />
+          <div className="aspect-[4/5] md:aspect-[3/4] rounded-2xl bg-[#e5e0d8]" />
           <div className="space-y-4">
-            <div className="h-6 bg-[#eadde4] rounded w-1/3" />
-            <div className="h-8 bg-[#eadde4] rounded w-3/4" />
-            <div className="h-40 bg-[#eadde4] rounded-2xl" />
+            <div className="h-6 bg-[#e5e0d8] rounded w-1/3" />
+            <div className="h-8 bg-[#e5e0d8] rounded w-3/4" />
+            <div className="h-40 bg-[#e5e0d8] rounded-2xl" />
           </div>
         </div>
       </div>
@@ -154,12 +154,12 @@ export default function ProductPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-12 text-center space-y-4">
         <div className="card-luxury p-8 space-y-3">
-          <h1 className="text-lg font-extrabold text-[#6b1d45]">
+          <h1 className="text-lg font-extrabold text-[#162447]">
             {errorMsg || 'هذا الموديل غير متوفر حالياً'}
           </h1>
           <Link
             to="/"
-            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6b1d45] text-white text-sm font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#162447] text-white text-sm font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة إلى المتجر</span>
@@ -191,7 +191,7 @@ export default function ProductPage() {
       <div>
         <Link
           to="/"
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 -mr-2 rounded-xl text-xs font-extrabold text-[#6b1d45] hover:bg-[#f5e6ee] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 -mr-2 rounded-xl text-xs font-extrabold text-[#162447] hover:bg-[#f2efea] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
         >
           <ArrowRight className="w-4 h-4" />
           <span>العودة لجميع الموديلات</span>
@@ -218,13 +218,13 @@ export default function ProductPage() {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span
-                  className="px-2.5 py-1 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
+                  className="px-2.5 py-1 rounded-lg bg-[#f2efea] text-[#162447] border border-[#e5e0d8] text-xs font-extrabold tabular-nums"
                   dir="ltr"
                 >
                   #{product.ref}
                 </span>
                 {product.fabric && (
-                  <span className="px-2.5 py-1 rounded-lg bg-[#f5e6ee] text-[#6b1d45] text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#f2efea] text-[#162447] border border-[#e5e0d8] text-xs font-bold">
                     {product.fabric}
                   </span>
                 )}
@@ -232,7 +232,7 @@ export default function ProductPage() {
               <span
                 className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                   soldOut
-                    ? 'bg-[#e5e0e3] text-[#6c5a65]'
+                    ? 'bg-[#e5e0d8] text-[#5b6475]'
                     : qty <= 5
                     ? 'bg-[#fef3c7] text-[#8a6300]'
                     : 'bg-[#dcfce7] text-[#15803d]'
@@ -246,11 +246,11 @@ export default function ProductPage() {
               </span>
             </div>
 
-            <h1 className="text-xl font-extrabold text-[#24171f] leading-snug">{displayTitle}</h1>
+            <h1 className="text-xl font-extrabold text-[#111827] leading-snug">{displayTitle}</h1>
 
             <div className="text-right">
               <span
-                className="text-2xl font-extrabold text-[#6b1d45] tabular-nums inline-block"
+                className="text-2xl font-extrabold text-[#162447] tabular-nums inline-block"
                 dir="ltr"
               >
                 {formatDZD(product.salePrice)}
@@ -259,13 +259,13 @@ export default function ProductPage() {
 
             {/* Kiabi.dz-style 'ألوان أخرى لنفس الموديل' thumbnail strip directly under the price */}
             {hasVariants && (
-              <div className="pt-2.5 border-t border-[#6b1d45]/10 space-y-2">
+              <div className="pt-2.5 border-t border-[#162447]/10 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-extrabold text-[#6b1d45]">
+                  <span className="font-extrabold text-[#162447]">
                     ألوان أخرى لنفس الموديل
                   </span>
                   {activeVariant && (
-                    <span className="font-bold text-[#6c5a65]">
+                    <span className="font-bold text-[#5b6475]">
                       {activeVariant.name}
                       {activeVariant.isOutOfStock ? ' — نفد' : ` (${formatPiecesArabic(activeVariant.stock)})`}
                     </span>
@@ -286,15 +286,15 @@ export default function ProductPage() {
                         onClick={() => handleColorChange(v.name)}
                         aria-pressed={selected}
                         aria-label={`${v.name}${v.isOutOfStock ? ' (نفد)' : ` (متوفر: ${v.stock})`}`}
-                        className={`relative shrink-0 w-[82px] rounded-2xl overflow-hidden border-2 bg-white text-center transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                        className={`relative shrink-0 w-[82px] rounded-2xl overflow-hidden border-2 bg-white text-center transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 ${
                           selected
-                            ? 'border-[#6b1d45] ring-2 ring-[#6b1d45]/25 shadow-sm'
-                            : 'border-[#e5dce1] hover:border-[#6b1d45]/45'
+                            ? 'border-[#162447] ring-2 ring-[#162447]/25 shadow-sm'
+                            : 'border-[#e5e0d8] hover:border-[#162447]/45'
                         } ${v.isOutOfStock ? 'opacity-65' : ''}`}
                       >
                         <div
                           className="relative aspect-[3/4] w-full overflow-hidden flex items-center justify-center"
-                          style={{ backgroundColor: thumb ? '#f5eff2' : v.hex }}
+                          style={{ backgroundColor: thumb ? '#f2efea' : v.hex }}
                         >
                           {thumb ? (
                             <img
@@ -313,13 +313,13 @@ export default function ProductPage() {
                           {selected && !v.isOutOfStock && (
                             <span
                               aria-hidden="true"
-                              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#6b1d45] text-white flex items-center justify-center shadow"
+                              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#162447] text-white flex items-center justify-center shadow"
                             >
                               <Check className="w-3 h-3 stroke-[3]" />
                             </span>
                           )}
                           {v.isOutOfStock && (
-                            <span className="absolute inset-x-0 bottom-0 py-0.5 bg-[#24171f]/85 text-white text-xs font-extrabold">
+                            <span className="absolute inset-x-0 bottom-0 py-0.5 bg-[#111827]/85 text-white text-xs font-extrabold">
                               نفد
                             </span>
                           )}
@@ -327,14 +327,14 @@ export default function ProductPage() {
                         <div className="px-1 py-1.5 flex items-center justify-center gap-1">
                           <span
                             className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                              v.isLight ? 'border border-[#24171f]/30' : 'border border-black/15'
+                              v.isLight ? 'border border-[#111827]/30' : 'border border-black/15'
                             }`}
                             style={{ backgroundColor: v.hex }}
                             aria-hidden="true"
                           />
                           <span
                             className={`text-xs font-extrabold leading-tight truncate ${
-                              v.isOutOfStock ? 'line-through text-[#6c5a65]' : 'text-[#24171f]'
+                              v.isOutOfStock ? 'line-through text-[#5b6475]' : 'text-[#111827]'
                             }`}
                           >
                             {v.name}
@@ -348,7 +348,7 @@ export default function ProductPage() {
             )}
 
             {product.description && (
-              <p className="text-sm text-[#6c5a65] leading-relaxed pt-2 border-t border-[#6b1d45]/10">
+              <p className="text-sm text-[#5b6475] leading-relaxed pt-2 border-t border-[#162447]/10">
                 {product.description}
               </p>
             )}
@@ -374,7 +374,7 @@ export default function ProductPage() {
         id="size-guide-section"
         className="card-luxury overflow-hidden border-[#b8860b]/25 scroll-mt-24"
       >
-        <div className="px-4 py-3.5 bg-[#6b1d45] text-white flex items-center justify-between gap-2">
+        <div className="px-4 py-3.5 bg-[#162447] text-white flex items-center justify-between gap-2">
           <h2 className="text-sm sm:text-base font-extrabold">
             دليل المقاسات — بالأحرف والأرقام والوزن
           </h2>
@@ -386,13 +386,13 @@ export default function ProductPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs sm:text-sm text-right border-collapse">
             <thead>
-              <tr className="bg-[#f8f5f7] text-[#6b1d45] border-b border-[#6b1d45]/15">
+              <tr className="bg-[#faf8f5] text-[#162447] border-b border-[#162447]/15">
                 <th className="py-2.5 px-3 sm:px-4 font-extrabold">المقاس</th>
                 <th className="py-2.5 px-3 sm:px-4 font-extrabold text-center">المقاس بالأرقام</th>
                 <th className="py-2.5 px-3 sm:px-4 font-extrabold text-center">الوزن التقريبي</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#6b1d45]/10">
+            <tbody className="divide-y divide-[#162447]/10">
               {[
                 { size: 'S', num: '36 – 38', weight: '45 – 55 كغ' },
                 { size: 'M', num: '38 – 40', weight: '55 – 65 كغ' },
@@ -406,10 +406,10 @@ export default function ProductPage() {
                   key={row.size}
                   className={idx % 2 === 0 ? 'bg-white' : 'bg-[#fdfbfc]'}
                 >
-                  <td className="py-2.5 px-3 sm:px-4 font-extrabold text-[#6b1d45]">
+                  <td className="py-2.5 px-3 sm:px-4 font-extrabold text-[#162447]">
                     <span dir={row.size.includes('مقاس') ? 'rtl' : 'ltr'}>{row.size}</span>
                   </td>
-                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#24171f] text-center tabular-nums" dir="ltr">
+                  <td className="py-2.5 px-3 sm:px-4 font-bold text-[#111827] text-center tabular-nums" dir="ltr">
                     {row.num}
                   </td>
                   <td className="py-2.5 px-3 sm:px-4 font-bold text-[#8a6300] text-center whitespace-nowrap">
@@ -421,8 +421,8 @@ export default function ProductPage() {
           </table>
         </div>
 
-        <div className="px-4 py-2.5 bg-[#f8f5f7] border-t border-[#6b1d45]/10">
-          <p className="text-xs text-[#6c5a65] leading-relaxed">
+        <div className="px-4 py-2.5 bg-[#faf8f5] border-t border-[#162447]/10">
+          <p className="text-xs text-[#5b6475] leading-relaxed">
             المقاسات تقريبية — إذا كنتِ بين مقاسين ننصح باختيار المقاس الأكبر للراحة.
           </p>
         </div>
@@ -430,7 +430,7 @@ export default function ProductPage() {
 
       {related.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-base font-extrabold text-[#6b1d45]">موديلات أخرى قد تعجبك</h2>
+          <h2 className="text-base font-extrabold text-[#162447]">موديلات أخرى قد تعجبك</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
             {related.map((item) => (
               <ProductCard key={item.ref} product={item} />
@@ -440,13 +440,13 @@ export default function ProductPage() {
       )}
 
       {/* Smart Mobile Sticky CTA */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#6b1d45]/15 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_18px_rgba(107,29,69,0.1)]">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#162447]/15 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_18px_rgba(22,36,71,0.1)]">
         {soldOut ? (
           <a
             href={restockWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           >
             <MessageCircle className="w-4 h-4" />
             <span>أعلميني عند التوفر عبر واتساب</span>
@@ -454,15 +454,15 @@ export default function ProductPage() {
         ) : (
           <>
             <div className="shrink-0">
-              <div className="text-xs font-bold text-[#6c5a65]">المجموع مع التوصيل</div>
-              <div className="text-base font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
+              <div className="text-xs font-bold text-[#5b6475]">المجموع مع التوصيل</div>
+              <div className="text-base font-extrabold text-[#162447] tabular-nums" dir="ltr">
                 {formatDZD(displayTotal)}
               </div>
             </div>
             <button
               type="button"
               onClick={scrollToFirstMissingField}
-              className="flex-1 min-h-[44px] h-11 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+              className="flex-1 min-h-[44px] h-11 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>اطلبي الآن</span>

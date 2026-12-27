@@ -146,10 +146,10 @@ export default function AdminMediaPage() {
   }
 
   const addCustomColor = (m) => {
-    const entry = customColorInputs[m.ref] || { name: '', hex: '#6b1d45' }
+    const entry = customColorInputs[m.ref] || { name: '', hex: '#162447' }
     const name = String(entry.name || '').trim()
     if (!name) return
-    const hex = entry.hex || '#6b1d45'
+    const hex = entry.hex || '#162447'
     const token = `${name}|${hex}`
     const exists = m.colors.some((c) => normalizeColorKey(c) === normalizeColorKey(name))
     if (exists) {
@@ -279,8 +279,8 @@ export default function AdminMediaPage() {
       <div className="max-w-lg mx-auto px-4 py-10">
         <div className="card-luxury p-6 space-y-3 text-center">
           <Lock className="w-10 h-10 text-[#8a6300] mx-auto" aria-hidden="true" />
-          <h1 className="text-lg font-extrabold text-[#6b1d45]">إدارة صور وألوان المنتجات</h1>
-          <p className="text-xs text-[#6c5a65] leading-relaxed">
+          <h1 className="text-lg font-extrabold text-[#162447]">إدارة صور وألوان المنتجات</h1>
+          <p className="text-xs text-[#5b6475] leading-relaxed">
             لتفعيل تسجيل الدخول ورفع الصور، أضيفي قيم <span dir="ltr">VITE_SUPABASE_URL</span> و{' '}
             <span dir="ltr">VITE_SUPABASE_ANON_KEY</span> في ملف <span dir="ltr">.env</span> وشغّلي{' '}
             <span dir="ltr">supabase/website_bridge.sql</span>.
@@ -295,17 +295,17 @@ export default function AdminMediaPage() {
       <div className="max-w-md mx-auto px-4 py-10">
         <form onSubmit={handleLogin} className="card-luxury p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#f5e6ee] text-[#6b1d45] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#f2efea] text-[#162447] flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-extrabold text-[#6b1d45]">دخول المدير — إدارة الصور</h1>
-              <p className="text-xs text-[#6c5a65]">استخدمي حساب المدير المسجّل في Supabase Auth</p>
+              <h1 className="text-base font-extrabold text-[#162447]">دخول المدير — إدارة الصور</h1>
+              <p className="text-xs text-[#5b6475]">استخدمي حساب المدير المسجّل في Supabase Auth</p>
             </div>
           </div>
 
           <label className="block" htmlFor="admin-email">
-            <span className="text-xs font-bold text-[#6c5a65]">البريد الإلكتروني</span>
+            <span className="text-xs font-bold text-[#5b6475]">البريد الإلكتروني</span>
             <input
               id="admin-email"
               type="email"
@@ -314,13 +314,13 @@ export default function AdminMediaPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@dareldjellaba.dz"
-              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
               dir="ltr"
             />
           </label>
 
           <label className="block" htmlFor="admin-password">
-            <span className="text-xs font-bold text-[#6c5a65]">كلمة المرور</span>
+            <span className="text-xs font-bold text-[#5b6475]">كلمة المرور</span>
             <input
               id="admin-password"
               type="password"
@@ -328,7 +328,7 @@ export default function AdminMediaPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+              className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
               dir="ltr"
             />
           </label>
@@ -347,7 +347,7 @@ export default function AdminMediaPage() {
           <button
             type="submit"
             disabled={authLoading}
-            className="w-full min-h-[48px] h-12 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-sm font-extrabold flex items-center justify-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="w-full min-h-[48px] h-12 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-sm font-extrabold flex items-center justify-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           >
             {authLoading && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>دخول</span>
@@ -361,15 +361,15 @@ export default function AdminMediaPage() {
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-lg font-extrabold text-[#6b1d45]">إدارة صور وألوان الموديلات</h1>
-          <p className="text-xs text-[#6c5a65]">
+          <h1 className="text-lg font-extrabold text-[#162447]">إدارة صور وألوان الموديلات</h1>
+          <p className="text-xs text-[#5b6475]">
             تُضغط الصور تلقائياً إلى WebP وتتربط كل صورة بلونها مباشرة في الموقع
           </p>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="min-h-[44px] h-11 px-4 rounded-full bg-[#f5e6ee] text-[#6b1d45] text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+          className="min-h-[44px] h-11 px-4 rounded-full bg-[#f2efea] text-[#162447] text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
           <span>خروج</span>
@@ -396,29 +396,29 @@ export default function AdminMediaPage() {
       )}
 
       {loadingModels ? (
-        <div className="card-luxury p-8 text-center text-sm font-bold text-[#6c5a65]">
+        <div className="card-luxury p-8 text-center text-sm font-bold text-[#5b6475]">
           جاري تحميل الموديلات…
         </div>
       ) : (
         <div className="space-y-5">
           {models.map((m) => {
-            const customEntry = customColorInputs[m.ref] || { name: '', hex: '#6b1d45' }
+            const customEntry = customColorInputs[m.ref] || { name: '', hex: '#162447' }
             return (
               <div key={m.ref} className="card-luxury p-4 sm:p-5 space-y-4">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                   <div>
                     <div className="flex items-center gap-2">
                       <span
-                        className="px-2.5 py-0.5 rounded-lg bg-[#6b1d45] text-white text-xs font-extrabold tabular-nums"
+                        className="px-2.5 py-0.5 rounded-lg bg-[#162447] text-white text-xs font-extrabold tabular-nums"
                         dir="ltr"
                       >
                         #{m.ref}
                       </span>
-                      <span className="text-sm sm:text-base font-extrabold text-[#24171f]">
+                      <span className="text-sm sm:text-base font-extrabold text-[#111827]">
                         {m.name}
                       </span>
                     </div>
-                    <div className="text-xs text-[#6c5a65] mt-1">
+                    <div className="text-xs text-[#5b6475] mt-1">
                       السعر: <strong className="text-[#8a6300]">{formatDZD(m.salePrice)}</strong> • المتبقي: {m.availableQty} • الصور:{' '}
                       <span dir="ltr" className="font-bold tabular-nums">
                         {m.images.length} / 5
@@ -429,7 +429,7 @@ export default function AdminMediaPage() {
                   <button
                     type="button"
                     onClick={() => updateLocalModel(m.ref, { is_published: m.is_published === false })}
-                    className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                    className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
                       m.is_published === false
                         ? 'bg-[#ffe4e6] text-[#be123c]'
                         : 'bg-[#dcfce7] text-[#15803d]'
@@ -446,7 +446,7 @@ export default function AdminMediaPage() {
 
                 {/* Images Grid with per-image Color Link & Primary Badge */}
                 <div className="space-y-2">
-                  <div className="text-xs font-extrabold text-[#6b1d45]">
+                  <div className="text-xs font-extrabold text-[#162447]">
                     صور الموديل (الحد الأقصى 5 — الصورة الأولى هي الغلاف وتظهر في التطبيق)
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -455,16 +455,16 @@ export default function AdminMediaPage() {
                       return (
                         <div
                           key={`${url.slice(0, 48)}-${idx}`}
-                          className="rounded-xl border border-[#6b1d45]/15 bg-[#fdfbfc] overflow-hidden flex flex-col"
+                          className="rounded-xl border border-[#162447]/15 bg-[#fdfbfc] overflow-hidden flex flex-col"
                         >
-                          <div className="relative aspect-[3/4] bg-[#f8f5f7]">
+                          <div className="relative aspect-[3/4] bg-[#faf8f5]">
                             <img
                               src={url}
                               alt={`صورة ${idx + 1} للموديل ${m.name}`}
                               className="w-full h-full object-cover object-top"
                             />
                             {idx === 0 && (
-                              <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#6b1d45]/90 text-[#f5d78e] text-xs font-bold">
+                              <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#162447]/90 text-[#f5d78e] text-xs font-bold">
                                 رئيسية · للتطبيق
                               </span>
                             )}
@@ -479,7 +479,7 @@ export default function AdminMediaPage() {
                                   }}
                                   aria-label={`تقديم الصورة ${idx + 1}`}
                                   title="تقديم الصورة"
-                                  className="w-8 h-8 rounded-full bg-white/95 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                                  className="w-8 h-8 rounded-full bg-white/95 text-[#162447] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                                 >
                                   <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -505,7 +505,7 @@ export default function AdminMediaPage() {
                               id={`img-color-${m.ref}-${idx}`}
                               value={linkedColor}
                               onChange={(e) => setImageColor(m, url, e.target.value)}
-                              className="w-full min-h-[38px] px-2 rounded-lg bg-white border border-[#6b1d45]/20 text-xs font-bold text-[#24171f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                              className="w-full min-h-[38px] px-2 rounded-lg bg-white border border-[#162447]/20 text-xs font-bold text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                             >
                               <option value="">بدون ربط لون</option>
                               {m.colors.map((c) => {
@@ -523,7 +523,7 @@ export default function AdminMediaPage() {
                     })}
 
                     {m.images.length < 5 && (
-                      <label className="aspect-[3/4] min-h-[120px] rounded-xl border-2 border-dashed border-[#6b1d45]/25 flex flex-col items-center justify-center gap-1.5 text-xs font-bold text-[#6b1d45] cursor-pointer hover:bg-[#f8f5f7] transition">
+                      <label className="aspect-[3/4] min-h-[120px] rounded-xl border-2 border-dashed border-[#162447]/25 flex flex-col items-center justify-center gap-1.5 text-xs font-bold text-[#162447] cursor-pointer hover:bg-[#faf8f5] transition">
                         {uploadingRef === m.ref ? (
                           <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
@@ -547,7 +547,7 @@ export default function AdminMediaPage() {
 
                 {/* Sizes */}
                 <div className="space-y-1.5">
-                  <span className="text-xs font-extrabold text-[#6b1d45] block">المقاسات المتوفرة</span>
+                  <span className="text-xs font-extrabold text-[#162447] block">المقاسات المتوفرة</span>
                   <div className="flex flex-wrap gap-2">
                     {PRESET_SIZES.map((sz) => {
                       const active = m.sizes.includes(sz)
@@ -557,10 +557,10 @@ export default function AdminMediaPage() {
                           type="button"
                           onClick={() => toggleSize(m, sz)}
                           aria-pressed={active}
-                          className={`min-h-[44px] px-3.5 rounded-full text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                          className={`min-h-[44px] px-3.5 rounded-full text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
                             active
-                              ? 'bg-[#6b1d45] text-white border-[#6b1d45]'
-                              : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]'
+                              ? 'bg-[#162447] text-white border-[#162447]'
+                              : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447]'
                           }`}
                         >
                           {sz}
@@ -572,14 +572,14 @@ export default function AdminMediaPage() {
 
                 {/* Full Colors Palette + Custom Color Picker */}
                 <div className="space-y-2">
-                  <span className="text-xs font-extrabold text-[#6b1d45] block">
+                  <span className="text-xs font-extrabold text-[#162447] block">
                     الألوان المتوفرة ({m.colors.length})
                   </span>
 
                   {/* Active selected colors with 1-tap out-of-stock toggle */}
                   {m.colors.length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-xs text-[#6c5a65]">
+                      <p className="text-xs text-[#5b6475]">
                         اضغطي على زر الحالة بجانب أي لون لتعيينه <span className="font-bold text-[#be123c]">نفد اللون</span> أو <span className="font-bold text-[#15803d]">متوفر</span>:
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -592,14 +592,14 @@ export default function AdminMediaPage() {
                               className={`min-h-[40px] pr-1.5 pl-1.5 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition ${
                                 soldOut
                                   ? 'bg-[#fff1f2] border-[#be123c]/40 border-dashed text-[#881337]'
-                                  : 'bg-white border-[#e5dce1] text-[#24171f] shadow-2xs'
+                                  : 'bg-white border-[#e5e0d8] text-[#111827] shadow-2xs'
                               }`}
                             >
                               <span
                                 className={`min-h-[30px] px-2.5 rounded-full inline-flex items-center gap-1.5 border ${
                                   soldOut ? 'opacity-55 line-through' : ''
                                 } ${
-                                  sw.isLight ? 'border-[#24171f]/30 text-[#24171f]' : 'border-black/10 text-white'
+                                  sw.isLight ? 'border-[#111827]/30 text-[#111827]' : 'border-black/10 text-white'
                                 }`}
                                 style={{ backgroundColor: sw.hex }}
                               >
@@ -610,7 +610,7 @@ export default function AdminMediaPage() {
                                 onClick={() => toggleColorOutOfStock(m, c)}
                                 aria-pressed={soldOut}
                                 aria-label={soldOut ? `إرجاع اللون ${sw.name} متوفر` : `تحديد اللون ${sw.name} كمنتهي`}
-                                className={`min-h-[30px] px-2.5 rounded-full text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                                className={`min-h-[30px] px-2.5 rounded-full text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
                                   soldOut
                                     ? 'bg-[#be123c] text-white hover:bg-[#9f1239]'
                                     : 'bg-[#ecfdf5] text-[#15803d] border border-[#bbf7d0] hover:bg-[#dcfce7]'
@@ -622,7 +622,7 @@ export default function AdminMediaPage() {
                                 type="button"
                                 onClick={() => removeColor(m, c)}
                                 aria-label={`حذف اللون ${sw.name}`}
-                                className="w-7 h-7 rounded-full text-[#6c5a65] hover:bg-[#6b1d45]/10 hover:text-[#6b1d45] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                                className="w-7 h-7 rounded-full text-[#5b6475] hover:bg-[#162447]/10 hover:text-[#162447] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                               >
                                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -641,7 +641,7 @@ export default function AdminMediaPage() {
                       )
                       const presetSw = parseColorToken(preset.name)
                       const activeStyle = active
-                        ? { backgroundColor: preset.hex, borderColor: presetSw.isLight ? '#24171f' : preset.hex }
+                        ? { backgroundColor: preset.hex, borderColor: presetSw.isLight ? '#111827' : preset.hex }
                         : undefined
                       return (
                         <button
@@ -650,19 +650,19 @@ export default function AdminMediaPage() {
                           onClick={() => togglePresetColor(m, preset)}
                           aria-pressed={active}
                           style={activeStyle}
-                          className={`min-h-[38px] px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] ${
+                          className={`min-h-[38px] px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
                             active
                               ? presetSw.isLight
-                                ? 'text-[#24171f] shadow-xs ring-1 ring-[#6b1d45]/30'
-                                : 'text-white shadow-xs ring-1 ring-[#6b1d45]/30'
-                              : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45]/50'
+                                ? 'text-[#111827] shadow-xs ring-1 ring-[#162447]/30'
+                                : 'text-white shadow-xs ring-1 ring-[#162447]/30'
+                              : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447]/50'
                           }`}
                         >
                           <span
                             className={`w-3.5 h-3.5 rounded-full shrink-0 ${
                               active
                                 ? presetSw.isLight
-                                  ? 'border border-[#24171f]/40'
+                                  ? 'border border-[#111827]/40'
                                   : 'border border-white/70'
                                 : 'border border-black/20'
                             }`}
@@ -690,7 +690,7 @@ export default function AdminMediaPage() {
                           [m.ref]: { ...customEntry, hex: e.target.value },
                         }))
                       }
-                      className="w-11 h-11 p-1 rounded-xl border border-[#d4d4d4] bg-white cursor-pointer shrink-0"
+                      className="w-11 h-11 p-1 rounded-xl border border-[#e5e0d8] bg-white cursor-pointer shrink-0"
                     />
                     <label className="sr-only" htmlFor={`custom-color-${m.ref}`}>
                       اسم لون مخصّص
@@ -712,12 +712,12 @@ export default function AdminMediaPage() {
                         }
                       }}
                       placeholder="لون مخصّص (مثال: بيستاش، غرونا، كراميل)…"
-                      className="flex-1 min-w-[160px] min-h-[44px] h-11 px-3 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                      className="flex-1 min-w-[160px] min-h-[44px] h-11 px-3 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                     />
                     <button
                       type="button"
                       onClick={() => addCustomColor(m)}
-                      className="min-h-[44px] h-11 px-4 rounded-xl bg-[#f5e6ee] hover:bg-[#ead2de] text-[#6b1d45] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                      className="min-h-[44px] h-11 px-4 rounded-xl bg-[#f2efea] hover:bg-[#ead2de] text-[#162447] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
                       <span>إضافة لون</span>
@@ -727,14 +727,14 @@ export default function AdminMediaPage() {
 
                 {/* Description */}
                 <label className="block" htmlFor={`desc-${m.ref}`}>
-                  <span className="text-xs font-bold text-[#6c5a65]">وصف الموديل</span>
+                  <span className="text-xs font-bold text-[#5b6475]">وصف الموديل</span>
                   <textarea
                     id={`desc-${m.ref}`}
                     rows={2}
                     value={m.description || ''}
                     onChange={(e) => updateLocalModel(m.ref, { description: e.target.value })}
                     placeholder="وصف القماش والتطريز والتفاصيل…"
-                    className="w-full mt-1 p-3 rounded-xl bg-[#f8f5f7] border border-[#6b1d45]/20 text-xs font-bold resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                    className="w-full mt-1 p-3 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-xs font-bold resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                   />
                 </label>
 
@@ -742,7 +742,7 @@ export default function AdminMediaPage() {
                   type="button"
                   disabled={savingRef === m.ref}
                   onClick={() => handleSave(m)}
-                  className="min-h-[44px] h-11 px-6 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-xs font-extrabold inline-flex items-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+                  className="min-h-[44px] h-11 px-6 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-xs font-extrabold inline-flex items-center gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
                 >
                   {savingRef === m.ref ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

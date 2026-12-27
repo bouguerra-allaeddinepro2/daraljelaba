@@ -56,9 +56,9 @@ export default function ImageGallery({
   return (
     <div className="space-y-2.5">
       <div
-        className="relative aspect-[4/5] md:aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#6b1d45] to-[#4f1332] border-2 transition-[border-color] duration-300"
+        className="relative aspect-[4/5] md:aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#162447] to-[#0f1a36] border-2 transition-[border-color] duration-300"
         style={{
-          borderColor: parsedColor ? `${parsedColor.hex}55` : 'rgba(107, 29, 69, 0.12)',
+          borderColor: parsedColor ? `${parsedColor.hex}55` : 'rgba(22, 36, 71, 0.12)',
         }}
       >
         {current ? (
@@ -75,7 +75,7 @@ export default function ImageGallery({
             <button
               type="button"
               onClick={() => setLightbox(true)}
-              className="absolute bottom-3 left-3 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#24171f]/75 text-white flex items-center justify-center backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-[#24171f]"
+              className="absolute bottom-3 left-3 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#111827]/75 text-white flex items-center justify-center backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]"
               aria-label="تكبير الصورة"
             >
               <Maximize2 className="w-4 h-4" />
@@ -98,16 +98,16 @@ export default function ImageGallery({
         {parsedColor && parsedColor.name && (
           <div
             aria-live="polite"
-            className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-sm border border-[#6b1d45]/15 flex items-center gap-2 text-xs font-extrabold text-[#24171f]"
+            className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-sm border border-[#162447]/15 flex items-center gap-2 text-xs font-extrabold text-[#111827]"
           >
             <span
               className={`w-3.5 h-3.5 rounded-full shrink-0 ${
-                parsedColor.isLight ? 'border border-[#24171f]/30' : 'border border-black/10'
+                parsedColor.isLight ? 'border border-[#111827]/30' : 'border border-black/10'
               }`}
               style={{ backgroundColor: parsedColor.hex }}
               aria-hidden="true"
             />
-            <span className={colorSoldOut ? 'line-through text-[#6c5a65]' : ''}>
+            <span className={colorSoldOut ? 'line-through text-[#5b6475]' : ''}>
               {mappedUrl ? parsedColor.name : `اللون المختار: ${parsedColor.name}`}
             </span>
             {colorSoldOut && (
@@ -121,7 +121,7 @@ export default function ImageGallery({
         {hasImages && images.length > 1 && (
           <>
             <span
-              className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#24171f]/75 text-white text-xs font-extrabold tabular-nums backdrop-blur-sm"
+              className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#111827]/75 text-white text-xs font-extrabold tabular-nums backdrop-blur-sm"
               dir="ltr"
             >
               {safeIdx + 1} / {images.length}
@@ -129,7 +129,7 @@ export default function ImageGallery({
             <button
               type="button"
               onClick={prev}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#162447] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
               aria-label="الصورة السابقة"
             >
               <ChevronRight className="w-5 h-5" />
@@ -137,7 +137,7 @@ export default function ImageGallery({
             <button
               type="button"
               onClick={next}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#6b1d45] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/90 text-[#162447] flex items-center justify-center shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
               aria-label="الصورة التالية"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -155,8 +155,8 @@ export default function ImageGallery({
               onClick={() => setActiveIdx(idx)}
               aria-label={`عرض الصورة ${idx + 1}`}
               aria-current={idx === safeIdx ? 'true' : undefined}
-              className={`w-16 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
-                idx === safeIdx ? 'border-[#6b1d45]' : 'border-transparent opacity-70 hover:opacity-100'
+              className={`w-16 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 ${
+                idx === safeIdx ? 'border-[#162447]' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
               <img

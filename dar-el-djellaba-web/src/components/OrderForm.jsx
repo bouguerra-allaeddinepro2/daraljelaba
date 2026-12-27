@@ -451,6 +451,34 @@ export default function OrderForm({
 
       clearDraft()
 
+      // إشعار Telegram فوري غير معطِّل لتجربة الزبونة (يعمل في الخلفية عبر Vercel Function)
+      try {
+        fetch('/api/notify-telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            orderId: result?.orderId || '',
+            customerName: fullCustomerName,
+            phone: cleanPhone,
+            wilayaCode: selectedWilaya.code,
+            wilayaName: selectedWilaya.name,
+            commune,
+            address: deliveryType === 'home' ? (address.trim() || commune) : '',
+            modelRef: product.ref,
+            modelName: product.name,
+            color: submittedColor,
+            size,
+            deliveryType,
+            salePrice: Number(product.salePrice) || 0,
+            deliveryFee,
+            totalCod: result?.codTotal || totalCod,
+          }),
+        }).catch(() => {})
+      } catch {
+        // تجاهل أي خطأ في الإشعار حتى لا يتعطل تأكيد الطلبية
+      }
+
       trackPurchase({
         orderId: result.orderId,
         modelRef: product.ref,

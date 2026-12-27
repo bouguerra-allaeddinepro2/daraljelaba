@@ -419,7 +419,7 @@ async function handleTodayCommand() {
 
   const { dateStr, fullStr } = getAlgeriaDateParts()
   const snapRes = await fetch(
-    `${sb.url}/rest/v1/store_snapshots?store_id=eq.${encodeURIComponent(sb.storeId)}&select=data,updated_at&limit=1`,
+    `${sb.url}/rest/v1/store_snapshots?id=eq.${encodeURIComponent(sb.storeId)}&select=data,updated_at&limit=1`,
     {
       headers: {
         apikey: sb.serviceKey,

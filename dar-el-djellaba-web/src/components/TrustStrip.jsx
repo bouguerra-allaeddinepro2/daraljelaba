@@ -27,8 +27,8 @@ export default function TrustStrip({ compact = false }) {
             key={title}
             className="card-luxury px-2.5 py-2.5 flex flex-col items-center text-center gap-1"
           >
-            <Icon className="w-4 h-4 text-[#b8860b]" />
-            <span className="text-[10px] sm:text-xs font-extrabold text-[#6b1d45] leading-tight">
+            <Icon className="w-4 h-4 text-[#8a6300]" />
+            <span className="text-xs font-extrabold text-[#162447] leading-tight">
               {title}
             </span>
           </div>
@@ -41,12 +41,12 @@ export default function TrustStrip({ compact = false }) {
     <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       {items.map(({ Icon, title, desc }) => (
         <div key={title} className="card-luxury p-4 flex items-start gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-2xl bg-[#f5e6ee] text-[#6b1d45] flex items-center justify-center">
+          <div className="w-10 h-10 shrink-0 rounded-2xl bg-[#f2efea] text-[#162447] flex items-center justify-center">
             <Icon className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-extrabold text-[#6b1d45]">{title}</div>
-            <div className="text-xs text-[#6c5a65] mt-0.5 leading-relaxed">{desc}</div>
+            <div className="text-sm font-extrabold text-[#162447]">{title}</div>
+            <div className="text-xs text-[#5b6475] mt-0.5 leading-relaxed">{desc}</div>
           </div>
         </div>
       ))}

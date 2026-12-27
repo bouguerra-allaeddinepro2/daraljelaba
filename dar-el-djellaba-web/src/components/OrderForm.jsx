@@ -483,24 +483,24 @@ export default function OrderForm({
       noValidate
       onSubmit={handleSubmit}
       onFocus={handleStartInteraction}
-      className="bg-white rounded-2xl border border-[#6b1d45]/25 shadow-sm p-4 sm:p-5 space-y-4"
+      className="bg-white rounded-2xl border border-[#162447]/25 shadow-sm p-4 sm:p-5 space-y-4"
     >
       {/* Centered Form Title */}
-      <h2 className="text-xl font-extrabold text-[#6b1d45] text-center pt-0.5 pb-1">
+      <h2 className="text-xl font-extrabold text-[#162447] text-center pt-0.5 pb-1">
         استمارة الطلب
       </h2>
 
       {/* First Name */}
       <div className="scroll-mt-24">
-        <label htmlFor="field-first-name" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
+        <label htmlFor="field-first-name" className="text-sm font-extrabold text-[#162447] block mb-1.5">
           الاسم الشخصي <span className="text-[#be123c]">*</span>
         </label>
         <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.firstName ? 'border-[#be123c]' : 'border-[#d4d4d4]'
+          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#162447] focus-within:ring-offset-1 ${
+            fieldErrors.firstName ? 'border-[#be123c]' : 'border-[#e5e0d8]'
           }`}
         >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#e5e0d8] flex items-center justify-center text-[#111827]" aria-hidden="true">
             <User className="w-4 h-4 fill-current" />
           </span>
           <input
@@ -515,7 +515,7 @@ export default function OrderForm({
             aria-invalid={Boolean(fieldErrors.firstName)}
             aria-describedby={fieldErrors.firstName ? 'err-first-name' : undefined}
             placeholder="مثال: سارة"
-            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#111827] bg-white focus:outline-none"
           />
         </div>
         <FieldError id="err-first-name" message={fieldErrors.firstName} />
@@ -523,15 +523,15 @@ export default function OrderForm({
 
       {/* Last Name */}
       <div className="scroll-mt-24">
-        <label htmlFor="field-last-name" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
+        <label htmlFor="field-last-name" className="text-sm font-extrabold text-[#162447] block mb-1.5">
           اللقب <span className="text-[#be123c]">*</span>
         </label>
         <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.lastName ? 'border-[#be123c]' : 'border-[#d4d4d4]'
+          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#162447] focus-within:ring-offset-1 ${
+            fieldErrors.lastName ? 'border-[#be123c]' : 'border-[#e5e0d8]'
           }`}
         >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#e5e0d8] flex items-center justify-center text-[#111827]" aria-hidden="true">
             <User className="w-4 h-4 fill-current" />
           </span>
           <input
@@ -546,7 +546,7 @@ export default function OrderForm({
             aria-invalid={Boolean(fieldErrors.lastName)}
             aria-describedby={fieldErrors.lastName ? 'err-last-name' : undefined}
             placeholder="مثال: بن محمد"
-            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#24171f] bg-white focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 text-sm font-bold text-[#111827] bg-white focus:outline-none"
           />
         </div>
         <FieldError id="err-last-name" message={fieldErrors.lastName} />
@@ -555,7 +555,7 @@ export default function OrderForm({
       {/* Size Selector — 44x44px touch targets & gap-2 (auto-updated per selected color variant) */}
       <div id="field-size-group" className="space-y-1.5 scroll-mt-24">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-extrabold text-[#6b1d45]">
+          <span className="text-sm font-extrabold text-[#162447]">
             اختاري المقاس <span className="text-[#be123c]">*</span>
             {hasVariants && activeVariant && activeVariant.isOutOfStock && (
               <span className="text-xs font-bold text-[#be123c] mr-1.5">(هذا اللون منتهي حالياً)</span>
@@ -568,7 +568,7 @@ export default function OrderForm({
                 .getElementById('size-guide-section')
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="min-h-[44px] px-2 -ml-2 rounded-xl text-xs font-bold text-[#6b1d45] hover:text-[#4f1332] hover:bg-[#f5e6ee] underline underline-offset-2 transition inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="min-h-[44px] px-2 -ml-2 rounded-xl text-xs font-bold text-[#162447] hover:text-[#0f1a36] hover:bg-[#f2efea] underline underline-offset-2 transition inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           >
             <span>دليل المقاسات</span>
             <ArrowDown className="w-3.5 h-3.5" />
@@ -591,12 +591,12 @@ export default function OrderForm({
                 aria-pressed={active}
                 aria-disabled={!available}
                 title={available ? s : `المقاس ${s} غير متوفر لهذا اللون`}
-                className={`min-w-[48px] min-h-[44px] h-11 px-3.5 rounded-xl text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 ${
+                className={`min-w-[48px] min-h-[44px] h-11 px-3.5 rounded-xl text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 ${
                   !available
-                    ? 'bg-[#f4f1f3] text-[#9c8d95] border-[#e2dce0] border-dashed line-through opacity-60 cursor-not-allowed'
+                    ? 'bg-[#f2efea] text-[#5b6475] border-[#e5e0d8] border-dashed line-through opacity-60 cursor-not-allowed'
                     : active
-                    ? 'bg-[#6b1d45] text-white border-[#6b1d45] btn-press'
-                    : 'bg-white text-[#24171f] border-[#d4d4d4] hover:border-[#6b1d45] btn-press'
+                    ? 'bg-[#162447] text-white border-[#162447] btn-press'
+                    : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447] btn-press'
                 }`}
                 dir="ltr"
               >
@@ -606,8 +606,8 @@ export default function OrderForm({
           })}
         </div>
         {hasVariants && activeVariant && !activeVariant.isOutOfStock && sizes.some((s) => !isSizeAvailable(s)) && (
-          <p className="text-xs text-[#6c5a65] pt-0.5">
-            المقاسات المشطوبة غير متوفرة في اللون <span className="font-bold text-[#6b1d45]">{activeVariant.name}</span> — اختاري لوناً آخر من الأعلى.
+          <p className="text-xs text-[#5b6475] pt-0.5">
+            المقاسات المشطوبة غير متوفرة في اللون <span className="font-bold text-[#162447]">{activeVariant.name}</span> — اختاري لوناً آخر من الأعلى.
           </p>
         )}
         <FieldError id="err-size" message={fieldErrors.size} />
@@ -617,10 +617,10 @@ export default function OrderForm({
       {!hasVariants && colors.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-extrabold text-[#6b1d45]">
+            <span className="text-sm font-extrabold text-[#162447]">
               اللون
               {color ? (
-                <span className="text-xs font-bold text-[#6c5a65] mr-1.5">
+                <span className="text-xs font-bold text-[#5b6475] mr-1.5">
                   ({parseColorToken(color).name}
                   {isColorOutOfStock(outOfStockColors, color) ? ' — نفد' : ''})
                 </span>
@@ -633,11 +633,11 @@ export default function OrderForm({
               const active = color === c
               const outOfStock = isColorOutOfStock(outOfStockColors, c)
               const hasImg = Boolean(resolveColorImage(colorImages, c))
-              const textColor = sw.isLight ? '#24171f' : '#ffffff'
+              const textColor = sw.isLight ? '#111827' : '#ffffff'
               const borderColor = outOfStock
                 ? 'rgba(190, 18, 60, 0.55)'
                 : active
-                ? '#24171f'
+                ? '#111827'
                 : sw.isLight
                 ? 'rgba(36, 23, 31, 0.28)'
                 : sw.hex
@@ -663,11 +663,11 @@ export default function OrderForm({
                     borderColor,
                     borderStyle: outOfStock ? 'dashed' : 'solid',
                   }}
-                  className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border-2 inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-2 ${
+                  className={`min-h-[44px] h-11 px-4 rounded-full text-xs font-extrabold border-2 inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-2 ${
                     outOfStock
                       ? 'opacity-50 cursor-not-allowed'
                       : active
-                      ? 'ring-2 ring-[#6b1d45] ring-offset-2 shadow-md scale-[1.03] btn-press'
+                      ? 'ring-2 ring-[#162447] ring-offset-2 shadow-md scale-[1.03] btn-press'
                       : 'shadow-sm hover:opacity-95 btn-press'
                   }`}
                 >
@@ -695,15 +695,15 @@ export default function OrderForm({
 
       {/* Primary Phone */}
       <div className="scroll-mt-24">
-        <label htmlFor="field-phone" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
+        <label htmlFor="field-phone" className="text-sm font-extrabold text-[#162447] block mb-1.5">
           رقم الهاتف <span className="text-[#be123c]">*</span>
         </label>
         <div
-          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#6b1d45] focus-within:ring-offset-1 ${
-            fieldErrors.phone ? 'border-[#be123c]' : 'border-[#d4d4d4]'
+          className={`flex items-stretch min-h-[44px] h-12 rounded-xl border bg-white overflow-hidden transition focus-within:ring-2 focus-within:ring-[#162447] focus-within:ring-offset-1 ${
+            fieldErrors.phone ? 'border-[#be123c]' : 'border-[#e5e0d8]'
           }`}
         >
-          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#d4d4d4] flex items-center justify-center text-[#24171f]" aria-hidden="true">
+          <span className="w-11 shrink-0 bg-[#eeeeee] border-l border-[#e5e0d8] flex items-center justify-center text-[#111827]" aria-hidden="true">
             <Phone className="w-4 h-4 fill-current" />
           </span>
           <input
@@ -720,7 +720,7 @@ export default function OrderForm({
             aria-describedby={fieldErrors.phone ? 'err-phone' : undefined}
             placeholder="0550123456"
             dir="ltr"
-            className="flex-1 min-w-0 px-3.5 text-sm font-extrabold text-[#24171f] bg-white text-right focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 text-sm font-extrabold text-[#111827] bg-white text-right focus:outline-none"
           />
         </div>
         <FieldError id="err-phone" message={fieldErrors.phone} />
@@ -728,7 +728,7 @@ export default function OrderForm({
 
       {/* Wilaya Select */}
       <div className="scroll-mt-24">
-        <label htmlFor="field-wilaya" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
+        <label htmlFor="field-wilaya" className="text-sm font-extrabold text-[#162447] block mb-1.5">
           الولاية <span className="text-[#be123c]">*</span>
         </label>
         <div className="relative">
@@ -738,8 +738,8 @@ export default function OrderForm({
             onChange={(e) => handleSelectWilaya(e.target.value)}
             aria-invalid={Boolean(fieldErrors.wilaya)}
             aria-describedby={fieldErrors.wilaya ? 'err-wilaya' : undefined}
-            className={`w-full min-h-[44px] h-12 pl-10 pr-3.5 rounded-xl border bg-white text-sm font-bold text-[#24171f] appearance-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition ${
-              fieldErrors.wilaya ? 'border-[#be123c]' : 'border-[#d4d4d4]'
+            className={`w-full min-h-[44px] h-12 pl-10 pr-3.5 rounded-xl border bg-white text-sm font-bold text-[#111827] appearance-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 transition ${
+              fieldErrors.wilaya ? 'border-[#be123c]' : 'border-[#e5e0d8]'
             }`}
           >
             {WILAYAS.map((w) => (
@@ -748,7 +748,7 @@ export default function OrderForm({
               </option>
             ))}
           </select>
-          <ChevronDown className="w-4 h-4 text-[#24171f] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-[#111827] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
         </div>
         <FieldError id="err-wilaya" message={fieldErrors.wilaya} />
       </div>
@@ -761,7 +761,7 @@ export default function OrderForm({
 
       {/* Searchable Commune Dropdown (Arabic display, official French Anderson value) */}
       <div className="relative scroll-mt-24" ref={communeBoxRef}>
-        <label htmlFor="field-commune" className="text-sm font-extrabold text-[#6b1d45] block mb-1.5">
+        <label htmlFor="field-commune" className="text-sm font-extrabold text-[#162447] block mb-1.5">
           البلدية <span className="text-[#be123c]">*</span>
         </label>
         <button
@@ -781,25 +781,25 @@ export default function OrderForm({
               return next
             })
           }}
-          className={`w-full min-h-[44px] h-12 px-3.5 rounded-xl border bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1 transition ${
-            fieldErrors.commune ? 'border-[#be123c]' : 'border-[#d4d4d4]'
+          className={`w-full min-h-[44px] h-12 px-3.5 rounded-xl border bg-white text-sm font-bold flex items-center justify-between gap-2 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1 transition ${
+            fieldErrors.commune ? 'border-[#be123c]' : 'border-[#e5e0d8]'
           }`}
         >
-          <span className={selectedCommuneObj ? 'text-[#24171f] truncate' : 'text-[#6c5a65] font-normal'}>
+          <span className={selectedCommuneObj ? 'text-[#111827] truncate' : 'text-[#5b6475] font-normal'}>
             {selectedCommuneObj
               ? `${selectedCommuneObj.hasStopDesk ? '★ ' : ''}${selectedCommuneObj.ar || selectedCommuneObj.name}`
               : loadingCommunes
               ? 'جاري تحميل كل البلديات...'
               : 'اختاري البلدية...'}
           </span>
-          <ChevronDown className={`w-4 h-4 text-[#24171f] shrink-0 transition ${communeOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <ChevronDown className={`w-4 h-4 text-[#111827] shrink-0 transition ${communeOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
         <FieldError id="err-commune" message={fieldErrors.commune} />
 
         {communeOpen && (
-          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#6b1d45]/30 shadow-xl overflow-hidden">
+          <div className="absolute z-20 mt-1.5 w-full rounded-2xl bg-white border border-[#162447]/30 shadow-xl overflow-hidden">
             <div className="p-2 border-b border-[#e5e5e5] bg-[#fcfafc] relative">
-              <Search className="w-4 h-4 text-[#6c5a65] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <Search className="w-4 h-4 text-[#5b6475] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <label htmlFor="field-commune-search" className="sr-only">
                 ابحثي عن البلدية بالعربية أو الفرنسية
               </label>
@@ -810,14 +810,14 @@ export default function OrderForm({
                 value={communeSearch}
                 onChange={(e) => setCommuneSearch(e.target.value)}
                 placeholder="ابحثي بالعربية أو الفرنسية..."
-                className="w-full min-h-[44px] h-11 pr-9 pl-10 rounded-xl bg-white border border-[#d4d4d4] text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                className="w-full min-h-[44px] h-11 pr-9 pl-10 rounded-xl bg-white border border-[#e5e0d8] text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
               />
               {communeSearch && (
                 <button
                   type="button"
                   onClick={() => setCommuneSearch('')}
                   aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#6c5a65] hover:bg-[#f5e6ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#5b6475] hover:bg-[#f2efea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -826,7 +826,7 @@ export default function OrderForm({
             <div className="max-h-56 overflow-y-auto divide-y divide-[#f0f0f0]">
               {filteredCommunes.length === 0 ? (
                 <div className="p-3 text-center space-y-2">
-                  <div className="text-xs text-[#6c5a65]">
+                  <div className="text-xs text-[#5b6475]">
                     هذه البلدية غير موجودة في القائمة المختصرة
                   </div>
                   {communeSearch.trim().length >= 2 && (
@@ -838,7 +838,7 @@ export default function OrderForm({
                         setCommuneOpen(false)
                         setCommuneSearch('')
                       }}
-                      className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[#6b1d45] text-white text-xs font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+                      className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[#162447] text-white text-xs font-extrabold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
                     >
                       + استخدام: {communeSearch.trim()}
                     </button>
@@ -858,8 +858,8 @@ export default function OrderForm({
                           setCommuneOpen(false)
                           setCommuneSearch('')
                         }}
-                        className={`w-full min-h-[44px] px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition focus-visible:outline-none focus-visible:bg-[#f5e6ee] ${
-                          active ? 'bg-[#f5e6ee] text-[#6b1d45] font-extrabold' : 'hover:bg-[#f8f5f7] text-[#24171f] font-bold'
+                        className={`w-full min-h-[44px] px-3.5 py-2.5 flex flex-col items-start gap-0.5 text-right text-xs transition focus-visible:outline-none focus-visible:bg-[#f2efea] ${
+                          active ? 'bg-[#f2efea] text-[#162447] font-extrabold' : 'hover:bg-[#faf8f5] text-[#111827] font-bold'
                         }`}
                       >
                         <span className="flex items-center flex-wrap gap-1.5 w-full">
@@ -868,13 +868,13 @@ export default function OrderForm({
                           )}
                           <span className="text-sm leading-snug">{c.ar || c.name}</span>
                           {c.hasStopDesk && (
-                            <span className="text-xs text-[#6b1d45] font-bold bg-[#f5e6ee] px-2 py-0.5 rounded-md shrink-0">
+                            <span className="text-xs text-[#162447] font-bold bg-[#f2efea] px-2 py-0.5 rounded-md shrink-0">
                               مكتب توصيل
                             </span>
                           )}
                         </span>
                         {c.ar && (
-                          <span className="text-xs text-[#6c5a65] font-normal" dir="ltr">
+                          <span className="text-xs text-[#5b6475] font-normal" dir="ltr">
                             {c.name}
                           </span>
                         )}
@@ -895,7 +895,7 @@ export default function OrderForm({
                           setCommuneOpen(false)
                           setCommuneSearch('')
                         }}
-                        className="w-full min-h-[44px] px-3.5 py-2.5 text-right text-xs font-extrabold text-[#6b1d45] bg-[#fcfafc] hover:bg-[#f5e6ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45]"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 text-right text-xs font-extrabold text-[#162447] bg-[#fcfafc] hover:bg-[#f2efea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
                       >
                         + استخدام اسم آخر: {communeSearch.trim()}
                       </button>
@@ -911,30 +911,30 @@ export default function OrderForm({
       <div
         role="radiogroup"
         aria-label="طريقة التوصيل"
-        className="rounded-xl border border-[#d4d4d4] divide-y divide-[#e5e5e5] overflow-hidden bg-white"
+        className="rounded-xl border border-[#e5e0d8] divide-y divide-[#e5e5e5] overflow-hidden bg-white"
       >
         <button
           type="button"
           role="radio"
           aria-checked={deliveryType === 'stopdesk'}
           onClick={() => handleSelectDelivery('stopdesk')}
-          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6b1d45]"
+          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#162447]"
         >
           <span className="flex items-center gap-3 min-w-0">
             <span
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                deliveryType === 'stopdesk' ? 'border-[#6b1d45]' : 'border-[#b8b8b8]'
+                deliveryType === 'stopdesk' ? 'border-[#162447]' : 'border-[#b8b8b8]'
               }`}
             >
               {deliveryType === 'stopdesk' && (
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6b1d45]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#162447]" />
               )}
             </span>
-            <span className="text-sm font-bold text-[#24171f] leading-snug">
+            <span className="text-sm font-bold text-[#111827] leading-snug">
               التوصيل لمكتب أندرسن
             </span>
           </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0" dir="ltr">
+          <span className="text-sm font-extrabold text-[#111827] tabular-nums shrink-0" dir="ltr">
             {formatDZD(selectedWilaya.stopdeskFee)}
           </span>
         </button>
@@ -944,23 +944,23 @@ export default function OrderForm({
           role="radio"
           aria-checked={deliveryType === 'home'}
           onClick={() => handleSelectDelivery('home')}
-          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#f8f5f7] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6b1d45]"
+          className="w-full min-h-[48px] px-4 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[#faf8f5] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#162447]"
         >
           <span className="flex items-center gap-3 min-w-0">
             <span
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                deliveryType === 'home' ? 'border-[#6b1d45]' : 'border-[#b8b8b8]'
+                deliveryType === 'home' ? 'border-[#162447]' : 'border-[#b8b8b8]'
               }`}
             >
               {deliveryType === 'home' && (
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6b1d45]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#162447]" />
               )}
             </span>
-            <span className="text-sm font-bold text-[#24171f] leading-snug">
+            <span className="text-sm font-bold text-[#111827] leading-snug">
               التوصيل للمنزل
             </span>
           </span>
-          <span className="text-sm font-extrabold text-[#24171f] tabular-nums shrink-0" dir="ltr">
+          <span className="text-sm font-extrabold text-[#111827] tabular-nums shrink-0" dir="ltr">
             {formatDZD(selectedWilaya.homeFee)}
           </span>
         </button>
@@ -969,7 +969,7 @@ export default function OrderForm({
       {/* Optional Address for Home Delivery (falls back to commune on submit) */}
       {deliveryType === 'home' && (
         <div>
-          <label htmlFor="field-address" className="text-xs font-bold text-[#6c5a65] block">
+          <label htmlFor="field-address" className="text-xs font-bold text-[#5b6475] block">
             الحي / العنوان (اختياري)
           </label>
           <input
@@ -977,24 +977,24 @@ export default function OrderForm({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="الحي أو نقطة دالة قريبة (اختياري)"
-            className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#d4d4d4] text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+            className="w-full min-h-[44px] h-11 mt-1 px-3.5 rounded-xl bg-white border border-[#e5e0d8] text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
           />
         </div>
       )}
 
       {/* Light Totals Summary Box */}
-      <div className="rounded-xl bg-[#f3eef1] px-4 py-3 space-y-2 text-sm">
-        <div className="flex items-center justify-between text-[#24171f]">
+      <div className="rounded-xl bg-[#f2efea] px-4 py-3 space-y-2 text-sm">
+        <div className="flex items-center justify-between text-[#111827]">
           <span className="font-bold">سعر المنتج</span>
           <span className="font-extrabold tabular-nums" dir="ltr">{formatDZD(product.salePrice)}</span>
         </div>
-        <div className="flex items-center justify-between text-[#24171f]">
+        <div className="flex items-center justify-between text-[#111827]">
           <span className="font-bold">سعر التوصيل</span>
           <span className="font-extrabold tabular-nums" dir="ltr">{formatDZD(deliveryFee)}</span>
         </div>
-        <div className="pt-2 border-t border-[#6b1d45]/15 flex items-center justify-between text-base">
-          <span className="font-extrabold text-[#6b1d45]">المجموع</span>
-          <span className="font-extrabold text-[#6b1d45] tabular-nums" dir="ltr">
+        <div className="pt-2 border-t border-[#162447]/15 flex items-center justify-between text-base">
+          <span className="font-extrabold text-[#162447]">المجموع</span>
+          <span className="font-extrabold text-[#162447] tabular-nums" dir="ltr">
             {formatDZD(totalCod)}
           </span>
         </div>
@@ -1018,21 +1018,21 @@ export default function OrderForm({
           href={restockWhatsAppUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full min-h-[48px] h-12 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+          className="w-full min-h-[48px] h-12 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
         >
           <MessageCircle className="w-5 h-5" />
           <span>أعلميني عند التوفر عبر واتساب</span>
         </a>
       ) : (
         <div className="space-y-2.5 pt-0.5">
-          <p className="text-center text-sm font-extrabold text-[#24171f] leading-snug inline-flex items-center justify-center gap-1.5 w-full">
+          <p className="text-center text-sm font-extrabold text-[#111827] leading-snug inline-flex items-center justify-center gap-1.5 w-full">
             <span>يجب الضغط على اشتري الآن لإتمام عملية الشراء</span>
-            <ArrowDown className="w-4 h-4 text-[#6b1d45] shrink-0" aria-hidden="true" />
+            <ArrowDown className="w-4 h-4 text-[#162447] shrink-0" aria-hidden="true" />
           </p>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] h-13 rounded-full bg-[#6b1d45] hover:bg-[#4f1332] text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-2"
+            className="w-full min-h-[48px] h-13 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-2"
           >
             {submitting ? (
               <>
@@ -1052,7 +1052,7 @@ export default function OrderForm({
       {/* Important Notice moved to bottom of OrderForm */}
       <div className="rounded-xl bg-[#fef7e0] border border-[#b8860b]/30 px-3.5 py-2.5 flex items-start gap-2 text-right">
         <AlertTriangle className="w-4 h-4 text-[#8a6300] shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-xs font-extrabold text-[#24171f] leading-relaxed">
+        <p className="text-xs font-extrabold text-[#111827] leading-relaxed">
           معلومة مهمة: يتم الاتصال بكم قريباً لتأكيد الطلبية قبل الشحن.
         </p>
       </div>

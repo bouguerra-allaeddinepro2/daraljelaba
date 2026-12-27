@@ -30,11 +30,11 @@ export default function ProductCard({ product, variantCard = null, priority = fa
   return (
     <Link
       to={cardTo}
-      className="bg-white rounded-2xl border border-[#6b1d45]/10 shadow-[0_2px_10px_rgba(107,29,69,0.03)] overflow-hidden flex flex-col justify-between group btn-press hover:border-[#6b1d45]/25 hover:shadow-[0_6px_20px_rgba(107,29,69,0.08)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1d45] focus-visible:ring-offset-1"
+      className="bg-white rounded-2xl border border-[#162447]/10 shadow-[0_2px_10px_rgba(22,36,71,0.03)] overflow-hidden flex flex-col justify-between group btn-press hover:border-[#162447]/25 hover:shadow-[0_6px_20px_rgba(22,36,71,0.08)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
     >
       <div>
         {/* Clean portrait photo */}
-        <div className="relative aspect-[3/4] bg-gradient-to-br from-[#6b1d45] to-[#4f1332] overflow-hidden">
+        <div className="relative aspect-[3/4] bg-gradient-to-br from-[#162447] to-[#0f1a36] overflow-hidden">
           {cover ? (
             <>
               <img
@@ -71,7 +71,7 @@ export default function ProductCard({ product, variantCard = null, priority = fa
 
           {/* Subtle bottom overlay strip ONLY when sold out */}
           {soldOut && (
-            <div className="absolute inset-x-0 bottom-0 py-1.5 bg-[#24171f]/75 backdrop-blur-[2px] text-center text-white text-xs font-bold">
+            <div className="absolute inset-x-0 bottom-0 py-1.5 bg-[#111827]/75 backdrop-blur-[2px] text-center text-white text-xs font-bold">
               {isVariant ? 'نفد هذا اللون' : 'نفذت الكمية'}
             </div>
           )}
@@ -80,7 +80,7 @@ export default function ProductCard({ product, variantCard = null, priority = fa
         {/* Compact clean info block (no extra color row, prominent DA price) */}
         <div className="px-2.5 pt-2 pb-1.5 space-y-1 text-right">
           <div className="flex items-center justify-between gap-1 text-xs leading-tight min-h-[16px]">
-            <span className="text-[#6c5a65] truncate flex items-center gap-1 min-w-0">
+            <span className="text-[#5b6475] truncate flex items-center gap-1 min-w-0">
               {fabricText && <span className="truncate">{fabricText}</span>}
               {fabricText && product.ref && <span aria-hidden="true">•</span>}
               {product.ref && (
@@ -90,19 +90,19 @@ export default function ProductCard({ product, variantCard = null, priority = fa
               )}
             </span>
             {lowStock && (
-              <span className="text-[#6b1d45] font-bold shrink-0">
+              <span className="text-[#162447] font-bold shrink-0">
                 {lowStockLabel}
               </span>
             )}
           </div>
 
-          <h3 className="text-xs sm:text-sm font-bold text-[#24171f] leading-snug line-clamp-1">
+          <h3 className="text-xs sm:text-sm font-bold text-[#111827] leading-snug line-clamp-1">
             {cardTitle}
           </h3>
 
           <div className="pt-0.5 text-right">
             <span
-              className="text-base sm:text-lg font-extrabold text-[#6b1d45] tabular-nums tracking-tight inline-block"
+              className="text-base sm:text-lg font-extrabold text-[#162447] tabular-nums tracking-tight inline-block"
               dir="ltr"
             >
               {formatDZD(product.salePrice)}
@@ -114,11 +114,11 @@ export default function ProductCard({ product, variantCard = null, priority = fa
       {/* Compact full-width CTA button */}
       <div className="px-2.5 pb-2.5 pt-1">
         {soldOut ? (
-          <span className="w-full min-h-[40px] rounded-full bg-[#eae6e8] text-[#6c5a65] text-xs font-bold flex items-center justify-center">
+          <span className="w-full min-h-[40px] rounded-full bg-[#e5e0d8] text-[#5b6475] text-xs font-bold flex items-center justify-center">
             {isVariant ? 'نفد هذا اللون' : 'نفذت الكمية'}
           </span>
         ) : (
-          <span className="w-full min-h-[40px] rounded-full bg-[#6b1d45] group-hover:bg-[#4f1332] text-white text-xs font-extrabold flex items-center justify-center transition">
+          <span className="w-full min-h-[40px] rounded-full bg-[#162447] group-hover:bg-[#0f1a36] text-white text-xs font-extrabold flex items-center justify-center transition">
             اطلبي الآن
           </span>
         )}

@@ -1,6 +1,8 @@
 // Vercel Serverless Function — وسيط آمن لجلب كل بلديات أندرسن / EcoTrack
 // يقرأ المفتاح من Vercel Environment Variables فقط (ANDERSON_API_TOKEN) ولا يكشفه للمتصفح أبداً.
 
+import { sendTelegramAlert } from './_lib/telegram.js'
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
 
@@ -38,6 +40,12 @@ export default async function handler(req, res) {
     })
 
     if (!upstream.ok) {
+      await sendTelegramAlert({
+        key: `anderson-http-${upstream.status}`,
+        title: 'عطل في API التوصيل (Anderson)',
+        source: '/api/communes',
+        details: `Anderson API returned HTTP ${upstream.status} (wilaya_id=${wid})`,
+      }).catch(() => {})
       return res.status(502).json({
         ok: false,
         error: `Anderson API returned HTTP ${upstream.status}`,
@@ -59,7 +67,13 @@ export default async function handler(req, res) {
     // Cache at Vercel Edge CDN for 24h (fast on 4G, fewer calls to Anderson)
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800')
     return res.status(200).json({ ok: true, wilaya_id: wid, count: communes.length, communes })
-  } catch {
+  } catch (err) {
+    await sendTelegramAlert({
+      key: 'anderson-unreachable',
+      title: 'تعذّر الوصول إلى API التوصيل (Anderson)',
+      source: '/api/communes',
+      details: err?.message || `wilaya_id=${wid}`,
+    }).catch(() => {})
     return res.status(502).json({ ok: false, error: 'Failed to reach Anderson API' })
   }
 }

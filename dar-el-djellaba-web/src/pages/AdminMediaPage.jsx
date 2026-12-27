@@ -21,7 +21,7 @@ import {
   uploadProductImage,
   saveProductMedia,
 } from '../lib/supabase'
-import { compressImageToWebP } from '../lib/imageCompress'
+import { compressImageToWebP, formatBytes } from '../lib/imageCompress'
 import { formatDZD } from '../lib/format'
 import {
   PRESET_COLORS,
@@ -43,6 +43,7 @@ export default function AdminMediaPage() {
   const [loadingModels, setLoadingModels] = useState(false)
   const [savingRef, setSavingRef] = useState('')
   const [uploadingRef, setUploadingRef] = useState('')
+  const [uploadProgress, setUploadProgress] = useState({ ref: '', text: '' })
   const [statusMsg, setStatusMsg] = useState({ type: 'ok', text: '' })
   const [customColorInputs, setCustomColorInputs] = useState({})
 
@@ -230,25 +231,40 @@ export default function AdminMediaPage() {
       return
     }
     const slice = files.slice(0, remaining)
+    const nonImage = slice.find((f) => !String(f?.type || '').toLowerCase().startsWith('image/'))
+    if (nonImage) {
+      setStatusMsg({ type: 'err', text: 'يُسمح برفع ملفات الصور فقط (JPG / PNG / WebP)' })
+      return
+    }
     setUploadingRef(ref)
+    setUploadProgress({ ref, text: `جاري ضغط ${slice.length} صورة...` })
     setStatusMsg({ type: 'ok', text: '' })
     try {
       const uploadedUrls = []
-      for (const file of slice) {
-        const { blob, ext } = await compressImageToWebP(file)
+      let totalBefore = 0
+      let totalAfter = 0
+      for (let i = 0; i < slice.length; i++) {
+        const file = slice[i]
+        setUploadProgress({ ref, text: `ضغط (${i + 1}/${slice.length})...` })
+        const { blob, ext, originalSize, compressedSize, sizeSummary } = await compressImageToWebP(file)
+        totalBefore += originalSize
+        totalAfter += compressedSize
+        setUploadProgress({ ref, text: `رفع ${sizeSummary}` })
         const url = await uploadProductImage(ref, blob, ext)
         uploadedUrls.push(url)
       }
       const nextImages = [...(target?.images || []), ...uploadedUrls]
       updateLocalModel(ref, { images: nextImages })
+      const summary = `${formatBytes(totalBefore)} → ${formatBytes(totalAfter)}`
       setStatusMsg({
         type: 'ok',
-        text: `تم رفع ${uploadedUrls.length} صورة للموديل #${ref} — اضغطي حفظ التغييرات للاعتماد`,
+        text: `تم رفع ${uploadedUrls.length} صورة للموديل #${ref} (${summary}) — اضغطي حفظ التغييرات للاعتماد`,
       })
     } catch (err) {
       setStatusMsg({ type: 'err', text: err?.message || 'فشل رفع الصور' })
     } finally {
       setUploadingRef('')
+      setUploadProgress({ ref: '', text: '' })
     }
   }
 
@@ -525,7 +541,14 @@ export default function AdminMediaPage() {
                     {m.images.length < 5 && (
                       <label className="aspect-[3/4] min-h-[120px] rounded-xl border-2 border-dashed border-[#162447]/25 flex flex-col items-center justify-center gap-1.5 text-xs font-bold text-[#162447] cursor-pointer hover:bg-[#faf8f5] transition">
                         {uploadingRef === m.ref ? (
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <div className="flex flex-col items-center gap-1 px-2 text-center">
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                            {uploadProgress.ref === m.ref && uploadProgress.text && (
+                              <span dir="ltr" className="text-[11px] font-bold text-[#162447] leading-tight">
+                                {uploadProgress.text}
+                              </span>
+                            )}
+                          </div>
                         ) : (
                           <>
                             <Upload className="w-5 h-5" aria-hidden="true" />

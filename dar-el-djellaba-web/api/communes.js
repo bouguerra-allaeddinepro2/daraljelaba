@@ -1,7 +1,36 @@
-// Vercel Serverless Function — وسيط آمن لجلب كل بلديات أندرسن / EcoTrack
+// Vercel Serverless Function — وسيط آمن لجلب كل بلديات أندرسن / EcoTrack (مستقل ذاتياً 100%)
 // يقرأ المفتاح من Vercel Environment Variables فقط (ANDERSON_API_TOKEN) ولا يكشفه للمتصفح أبداً.
 
-import { sendTelegramAlert } from './_lib/telegram.js'
+const ALERT_COOLDOWN_MS = 5 * 60 * 1000
+const lastAlertSent = new Map()
+
+async function notifyAndersonError(key, details) {
+  const botToken = String(process.env.TELEGRAM_BOT_TOKEN || '').trim()
+  const chatIds = String(process.env.TELEGRAM_CHAT_ID || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+  if (!botToken || !chatIds.length) return
+  const now = Date.now()
+  if (now - (lastAlertSent.get(key) || 0) < ALERT_COOLDOWN_MS) return
+  lastAlertSent.set(key, now)
+
+  const rawThread = String(process.env.TELEGRAM_ALERTS_THREAD_ID || '').trim()
+  const threadId = rawThread && /^\d+$/.test(rawThread) ? Number(rawThread) : undefined
+  const text = `🚨 <b>عطل في API التوصيل (Anderson)</b>\n📍 المصدر: /api/communes\n📝 التفاصيل: <code>${String(details).replace(/</g, '&lt;').slice(0, 260)}</code>`
+
+  await Promise.allSettled(
+    chatIds.map((chatId) => {
+      const body = { chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }
+      if (threadId) body.message_thread_id = threadId
+      return fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    })
+  )
+}
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -40,12 +69,7 @@ export default async function handler(req, res) {
     })
 
     if (!upstream.ok) {
-      await sendTelegramAlert({
-        key: `anderson-http-${upstream.status}`,
-        title: 'عطل في API التوصيل (Anderson)',
-        source: '/api/communes',
-        details: `Anderson API returned HTTP ${upstream.status} (wilaya_id=${wid})`,
-      }).catch(() => {})
+      await notifyAndersonError(`anderson-http-${upstream.status}`, `HTTP ${upstream.status} (wilaya_id=${wid})`).catch(() => {})
       return res.status(502).json({
         ok: false,
         error: `Anderson API returned HTTP ${upstream.status}`,
@@ -64,16 +88,10 @@ export default async function handler(req, res) {
       }))
       .sort((a, b) => Number(b.hasStopDesk) - Number(a.hasStopDesk) || a.name.localeCompare(b.name))
 
-    // Cache at Vercel Edge CDN for 24h (fast on 4G, fewer calls to Anderson)
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800')
     return res.status(200).json({ ok: true, wilaya_id: wid, count: communes.length, communes })
   } catch (err) {
-    await sendTelegramAlert({
-      key: 'anderson-unreachable',
-      title: 'تعذّر الوصول إلى API التوصيل (Anderson)',
-      source: '/api/communes',
-      details: err?.message || `wilaya_id=${wid}`,
-    }).catch(() => {})
+    await notifyAndersonError('anderson-unreachable', err?.message || `wilaya_id=${wid}`).catch(() => {})
     return res.status(502).json({ ok: false, error: 'Failed to reach Anderson API' })
   }
 }

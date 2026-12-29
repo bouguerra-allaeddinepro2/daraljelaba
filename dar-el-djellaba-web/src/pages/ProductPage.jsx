@@ -24,6 +24,7 @@ export default function ProductPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [liveTotal, setLiveTotal] = useState(null)
   const [selectedColor, setSelectedColor] = useState('')
+  const [isSubmitVisible, setIsSubmitVisible] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -77,8 +78,11 @@ export default function ProductPage() {
   )
 
   useEffect(() => {
+    setLiveTotal(null)
+  }, [ref])
+
+  useEffect(() => {
     if (!product) return
-    setLiveTotal(Number(product.salePrice) || 0)
     if (hasVariants) {
       const fromUrl = urlColor ? findVariantByName(variants, urlColor) : null
       const chosen = fromUrl || getFirstAvailableVariant(variants)
@@ -89,9 +93,22 @@ export default function ProductPage() {
       )
     }
     trackViewContent(product)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.ref])
+
+  useEffect(() => {
+    if (!product) return
+    const target = document.getElementById('cod-submit-wrap')
+    if (!target || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSubmitVisible(Boolean(entry?.isIntersecting))
+      },
+      { threshold: 0.15 }
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [product?.ref, selectedColor])
 
   // Keep selected color in sync when user navigates back/forward between ?color= URLs
   useEffect(() => {
@@ -439,37 +456,39 @@ export default function ProductPage() {
         </section>
       )}
 
-      {/* Smart Mobile Sticky CTA */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#162447]/15 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_18px_rgba(22,36,71,0.1)]">
-        {soldOut ? (
-          <a
-            href={restockWhatsAppUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>أعلميني عند التوفر عبر واتساب</span>
-          </a>
-        ) : (
-          <>
-            <div className="shrink-0">
-              <div className="text-xs font-bold text-[#5b6475]">المجموع مع التوصيل</div>
-              <div className="text-base font-extrabold text-[#162447] tabular-nums" dir="ltr">
-                {formatDZD(displayTotal)}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={scrollToFirstMissingField}
-              className="flex-1 min-h-[44px] h-11 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
+      {/* Smart Mobile Sticky CTA (hides automatically when main submit button is in view) */}
+      {!isSubmitVisible && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#162447]/15 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_18px_rgba(22,36,71,0.1)]">
+          {soldOut ? (
+            <a
+              href={restockWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[44px] h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span>اطلبي الآن</span>
-            </button>
-          </>
-        )}
-      </div>
+              <MessageCircle className="w-4 h-4" />
+              <span>أعلميني عند التوفر عبر واتساب</span>
+            </a>
+          ) : (
+            <>
+              <div className="shrink-0">
+                <div className="text-xs font-bold text-[#5b6475]">المجموع مع التوصيل</div>
+                <div className="text-base font-extrabold text-[#162447] tabular-nums" dir="ltr">
+                  {formatDZD(displayTotal)}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToFirstMissingField}
+                className="flex-1 min-h-[44px] h-11 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>اطلبي الآن</span>
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

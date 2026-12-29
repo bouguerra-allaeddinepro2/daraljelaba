@@ -493,7 +493,7 @@ export default function OrderForm({
             customerName: fullCustomerName,
             phone: cleanPhone,
             size,
-            color,
+            color: submittedColor,
             commune,
           },
         },
@@ -1057,23 +1057,24 @@ export default function OrderForm({
       )}
 
       {/* Helper text + Primary Buy Now Button */}
-      {soldOut ? (
-        <a
-          href={restockWhatsAppUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full min-h-[48px] h-12 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
-        >
-          <MessageCircle className="w-5 h-5" />
-          <span>أعلميني عند التوفر عبر واتساب</span>
-        </a>
-      ) : (
-        <div className="space-y-2.5 pt-0.5">
-          <p className="text-center text-sm font-extrabold text-[#111827] leading-snug inline-flex items-center justify-center gap-1.5 w-full">
-            <span>يجب الضغط على اشتري الآن لإتمام عملية الشراء</span>
-            <ArrowDown className="w-4 h-4 text-[#162447] shrink-0" aria-hidden="true" />
-          </p>
-          <button
+      <div id="cod-submit-wrap">
+        {soldOut ? (
+          <a
+            href={restockWhatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full min-h-[48px] h-12 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-1"
+          >
+            <MessageCircle className="w-5 h-5" />
+            <span>أعلميني عند التوفر عبر واتساب</span>
+          </a>
+        ) : (
+          <div className="space-y-2.5 pt-0.5">
+            <p className="text-center text-xs sm:text-sm font-extrabold text-[#111827] leading-snug">
+              يجب الضغط على اشتري الآن لإتمام عملية الشراء{' '}
+              <ArrowDown className="w-4 h-4 text-[#162447] inline-block align-middle" aria-hidden="true" />
+            </p>
+            <button
             type="submit"
             disabled={submitting}
             className="w-full min-h-[48px] h-13 rounded-full bg-[#162447] hover:bg-[#0f1a36] text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] focus-visible:ring-offset-2"
@@ -1089,9 +1090,10 @@ export default function OrderForm({
                 <ArrowLeft className="w-5 h-5" />
               </>
             )}
-          </button>
-        </div>
-      )}
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Important Notice moved to bottom of OrderForm */}
       <div className="rounded-xl bg-[#fef7e0] border border-[#b8860b]/30 px-3.5 py-2.5 flex items-start gap-2 text-right">

@@ -52,24 +52,22 @@ export function getFirstAvailableVariant(variants) {
 }
 
 /**
- * Build the master list of sizes to show on the product page so unavailable
- * sizes for the selected color appear dimmed and struck through.
+ * Build the master list of sizes from product.sizes as the single source of truth.
+ * Never unions stale variant sizes back in, and never falls back when product.sizes is [].
  */
-export function getAllModelSizes(product, variants) {
-  const ordered = []
-  const seen = new Set()
-  const add = (s) => {
-    const clean = String(s || '').trim()
-    if (!clean || seen.has(clean)) return
-    seen.add(clean)
-    ordered.push(clean)
+export function getAllModelSizes(product) {
+  if (Array.isArray(product?.sizes)) {
+    const ordered = []
+    const seen = new Set()
+    for (const s of product.sizes) {
+      const clean = String(s || '').trim()
+      if (!clean || seen.has(clean)) continue
+      seen.add(clean)
+      ordered.push(clean)
+    }
+    return ordered
   }
-  if (Array.isArray(product?.sizes)) product.sizes.forEach(add)
-  if (Array.isArray(variants)) {
-    variants.forEach((v) => (v.sizes || []).forEach(add))
-  }
-  if (!ordered.length) return ['S', 'M', 'L', 'XL', 'XXL']
-  return ordered
+  return ['S', 'M', 'L', 'XL', 'XXL']
 }
 
 /**

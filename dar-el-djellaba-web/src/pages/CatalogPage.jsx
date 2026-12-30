@@ -1,12 +1,48 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X, Sparkles } from 'lucide-react'
 import { fetchPublicCatalog } from '../lib/supabase'
-import { getNormalizedVariants } from '../data/colorVariants'
+import { getAllModelSizes, getNormalizedVariants } from '../data/colorVariants'
 import ProductCard from '../components/ProductCard'
 import TrustStrip from '../components/TrustStrip'
 import InstagramIcon from '../components/InstagramIcon'
 
 const INSTAGRAM_URL = 'https://www.instagram.com/je_laba?gwpx=aThpbTY4NDU3b3li'
+const SIZE_ORDER = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'مقاس موحّد (Standard)', 'Standard', '1', '2', '3', '4']
+
+function getMatchForSize(product, targetSize) {
+  const modelSizes = getAllModelSizes(product)
+  if (!modelSizes.includes(targetSize)) return null
+
+  const variants = getNormalizedVariants(product)
+  if (variants.length > 0) {
+    const matched = variants.find(
+      (v) => !v.isOutOfStock && (v.sizes || []).includes(targetSize)
+    )
+    if (!matched) return null
+    const params = new URLSearchParams()
+    params.set('size', targetSize)
+    params.set('color', matched.name)
+    return {
+      variant: matched,
+      qty: matched.stock,
+      coverImage: matched.images?.[0] || product.images?.[0] || '',
+      secondImage: matched.images?.[1] || '',
+      to: `/product/${encodeURIComponent(product.ref)}?${params.toString()}`,
+    }
+  }
+
+  const qty = Number(product.availableQty) || 0
+  if (qty <= 0) return null
+  const params = new URLSearchParams()
+  params.set('size', targetSize)
+  return {
+    variant: null,
+    qty,
+    coverImage: product.images?.[0] || '',
+    secondImage: product.images?.[1] || '',
+    to: `/product/${encodeURIComponent(product.ref)}?${params.toString()}`,
+  }
+}
 
 export default function CatalogPage() {
   const [products, setProducts] = useState([])
@@ -15,6 +51,7 @@ export default function CatalogPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [query, setQuery] = useState('')
   const [fabricFilter, setFabricFilter] = useState('all')
+  const [sizeFilter, setSizeFilter] = useState('all')
 
   useEffect(() => {
     let active = true
@@ -43,7 +80,7 @@ export default function CatalogPage() {
     return ['all', ...Array.from(set)]
   }, [products])
 
-  const filteredProducts = useMemo(() => {
+  const fabricMatchedProducts = useMemo(() => {
     const q = query.trim().toLowerCase()
     return products.filter((p) => {
       if (fabricFilter !== 'all' && (p.fabric || '').trim() !== fabricFilter) return false
@@ -59,6 +96,46 @@ export default function CatalogPage() {
       )
     })
   }, [products, fabricFilter, query])
+
+  const availableSizes = useMemo(() => {
+    const counts = new Map()
+    for (const p of fabricMatchedProducts) {
+      const modelSizes = getAllModelSizes(p)
+      for (const sz of modelSizes) {
+        if (getMatchForSize(p, sz)) {
+          counts.set(sz, (counts.get(sz) || 0) + 1)
+        }
+      }
+    }
+    return Array.from(counts.entries())
+      .sort(([a], [b]) => {
+        const ia = SIZE_ORDER.indexOf(a)
+        const ib = SIZE_ORDER.indexOf(b)
+        if (ia !== -1 && ib !== -1) return ia - ib
+        if (ia !== -1) return -1
+        if (ib !== -1) return 1
+        return a.localeCompare(b)
+      })
+      .map(([size, count]) => ({ size, count }))
+  }, [fabricMatchedProducts])
+
+  useEffect(() => {
+    if (sizeFilter !== 'all' && !availableSizes.some((s) => s.size === sizeFilter)) {
+      setSizeFilter('all')
+    }
+  }, [sizeFilter, availableSizes])
+
+  const filteredEntries = useMemo(() => {
+    if (sizeFilter === 'all') {
+      return fabricMatchedProducts.map((product) => ({ product, sizeOverride: null }))
+    }
+    const list = []
+    for (const product of fabricMatchedProducts) {
+      const match = getMatchForSize(product, sizeFilter)
+      if (match) list.push({ product, sizeOverride: match })
+    }
+    return list
+  }, [fabricMatchedProducts, sizeFilter])
 
   return (
     <div id="catalog-top" className="max-w-6xl mx-auto px-3.5 sm:px-4 pt-3.5 pb-6 space-y-5">
@@ -78,7 +155,7 @@ export default function CatalogPage() {
         </div>
       )}
 
-      {/* Search & Fabric Filters — 44px min touch targets */}
+      {/* Search, Fabric & Smart Size Filters */}
       <div className="space-y-2.5">
         <div className="relative">
           <label htmlFor="catalog-search" className="sr-only">
@@ -123,6 +200,51 @@ export default function CatalogPage() {
             )
           })}
         </div>
+
+        {/* Smart Dynamic Size Filter */}
+        {availableSizes.length > 0 && (
+          <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
+            <span className="shrink-0 text-xs font-extrabold text-[#162447]">المقاس:</span>
+            <button
+              type="button"
+              onClick={() => setSizeFilter('all')}
+              aria-pressed={sizeFilter === 'all'}
+              className={`shrink-0 min-h-[38px] h-9 px-3.5 rounded-full text-xs font-extrabold border transition btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
+                sizeFilter === 'all'
+                  ? 'bg-[#162447] text-white border-[#162447]'
+                  : 'bg-white text-[#5b6475] border-[#e5e0d8] hover:border-[#162447]/45'
+              }`}
+            >
+              الكل
+            </button>
+            {availableSizes.map(({ size: sz, count }) => {
+              const active = sizeFilter === sz
+              const shortLabel = sz.includes('Standard') ? 'Standard' : sz
+              return (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setSizeFilter(active ? 'all' : sz)}
+                  aria-pressed={active}
+                  className={`shrink-0 min-h-[38px] h-9 px-3.5 rounded-full text-xs font-extrabold border transition inline-flex items-center gap-1.5 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
+                    active
+                      ? 'bg-[#162447] text-white border-[#162447]'
+                      : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447]/45'
+                  }`}
+                >
+                  <span dir="ltr">{shortLabel}</span>
+                  <span
+                    className={`text-[11px] font-bold tabular-nums ${
+                      active ? 'text-[#f5d78e]' : 'text-[#5b6475]'
+                    }`}
+                  >
+                    ({count})
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Balanced Product Grid (2 cols mobile, 3 cols desktop for clean 3x3) */}
@@ -147,16 +269,17 @@ export default function CatalogPage() {
         >
           {errorMsg}
         </div>
-      ) : filteredProducts.length === 0 ? (
+      ) : filteredEntries.length === 0 ? (
         <div className="card-luxury p-8 text-center text-sm text-[#5b6475]">
           لا توجد موديلات مطابقة للبحث حالياً.
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-          {filteredProducts.map((product, index) => (
+          {filteredEntries.map(({ product, sizeOverride }, index) => (
             <ProductCard
               key={product.ref}
               product={product}
+              sizeOverride={sizeOverride}
               priority={index < 4}
             />
           ))}

@@ -55,12 +55,12 @@ export default function ProductPage() {
   const variants = useMemo(() => getNormalizedVariants(product), [product])
   const hasVariants = variants.length > 0
 
-  const urlColor = useMemo(() => {
+  const { urlColor, urlSize } = useMemo(() => {
     try {
       const sp = new URLSearchParams(location.search || '')
-      return sp.get('color') || ''
+      return { urlColor: sp.get('color') || '', urlSize: sp.get('size') || '' }
     } catch {
-      return ''
+      return { urlColor: '', urlSize: '' }
     }
   }, [location.search])
 
@@ -122,7 +122,10 @@ export default function ProductPage() {
   const handleColorChange = (nextColor) => {
     setSelectedColor(nextColor)
     if (product && hasVariants && nextColor) {
-      const target = `/product/${encodeURIComponent(product.ref)}?color=${encodeURIComponent(nextColor)}`
+      const params = new URLSearchParams()
+      params.set('color', nextColor)
+      if (urlSize) params.set('size', urlSize)
+      const target = `/product/${encodeURIComponent(product.ref)}?${params.toString()}`
       navigate(target, { replace: true })
     }
   }
@@ -378,6 +381,7 @@ export default function ProductPage() {
             onTotalChange={setLiveTotal}
             selectedColor={selectedColor}
             onColorChange={handleColorChange}
+            initialSize={urlSize}
           />
         </div>
       </div>

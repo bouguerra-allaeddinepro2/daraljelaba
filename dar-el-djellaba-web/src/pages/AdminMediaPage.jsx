@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Plus,
   X,
+  Check,
 } from 'lucide-react'
 import {
   supabase,
@@ -46,6 +47,9 @@ export default function AdminMediaPage() {
   const [uploadProgress, setUploadProgress] = useState({ ref: '', text: '' })
   const [statusMsg, setStatusMsg] = useState({ type: 'ok', text: '' })
   const [customColorInputs, setCustomColorInputs] = useState({})
+  const [knownSizesByRef, setKnownSizesByRef] = useState({})
+  const [customSizeInputs, setCustomSizeInputs] = useState({})
+  const [showCustomColorByRef, setShowCustomColorByRef] = useState({})
 
   useEffect(() => {
     if (!supabase) return
@@ -62,16 +66,27 @@ export default function AdminMediaPage() {
     setLoadingModels(true)
     try {
       const { items } = await fetchPublicCatalog({ includeUnpublished: true })
-      setModels(
-        items.map((m) => ({
-          ...m,
-          images: Array.isArray(m.images) ? m.images : [],
-          sizes: Array.isArray(m.sizes) && m.sizes.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
-          colors: Array.isArray(m.colors) ? m.colors : [],
-          color_images: m.color_images && typeof m.color_images === 'object' ? { ...m.color_images } : {},
-          out_of_stock_colors: Array.isArray(m.out_of_stock_colors) ? m.out_of_stock_colors : [],
-        }))
-      )
+      const loaded = items.map((m) => ({
+        ...m,
+        images: Array.isArray(m.images) ? m.images : [],
+        sizes: Array.isArray(m.sizes) ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
+        colors: Array.isArray(m.colors) ? m.colors : [],
+        color_images: m.color_images && typeof m.color_images === 'object' ? { ...m.color_images } : {},
+        out_of_stock_colors: Array.isArray(m.out_of_stock_colors) ? m.out_of_stock_colors : [],
+        color_variants: Array.isArray(m.color_variants) ? m.color_variants : [],
+      }))
+      setModels(loaded)
+      setKnownSizesByRef((prev) => {
+        const next = { ...prev }
+        for (const m of loaded) {
+          const merged = new Set([...PRESET_SIZES, ...(next[m.ref] || []), ...(m.sizes || [])])
+          for (const v of m.color_variants || []) {
+            for (const sz of v?.sizes || []) merged.add(sz)
+          }
+          next[m.ref] = Array.from(merged)
+        }
+        return next
+      })
     } catch (err) {
       setStatusMsg({ type: 'err', text: err?.message || 'تعذّر تحميل الموديلات' })
     } finally {
@@ -112,7 +127,33 @@ export default function AdminMediaPage() {
   const toggleSize = (m, sz) => {
     const exists = m.sizes.includes(sz)
     const next = exists ? m.sizes.filter((s) => s !== sz) : [...m.sizes, sz]
-    updateLocalModel(m.ref, { sizes: next })
+    setKnownSizesByRef((prev) => {
+      const cur = prev[m.ref] || PRESET_SIZES
+      return cur.includes(sz) ? prev : { ...prev, [m.ref]: [...cur, sz] }
+    })
+    const nextVariants = exists
+      ? (m.color_variants || []).map((v) => ({
+          ...v,
+          sizes: Array.isArray(v.sizes) ? v.sizes.filter((s) => s !== sz) : [],
+        }))
+      : m.color_variants
+    updateLocalModel(m.ref, {
+      sizes: next,
+      ...(Array.isArray(nextVariants) ? { color_variants: nextVariants } : {}),
+    })
+  }
+
+  const addCustomSize = (m) => {
+    const clean = String(customSizeInputs[m.ref] || '').trim()
+    if (!clean) return
+    setKnownSizesByRef((prev) => {
+      const cur = prev[m.ref] || PRESET_SIZES
+      return cur.includes(clean) ? prev : { ...prev, [m.ref]: [...cur, clean] }
+    })
+    if (!m.sizes.includes(clean)) {
+      updateLocalModel(m.ref, { sizes: [...m.sizes, clean] })
+    }
+    setCustomSizeInputs((prev) => ({ ...prev, [m.ref]: '' }))
   }
 
   const togglePresetColor = (m, preset) => {
@@ -272,13 +313,22 @@ export default function AdminMediaPage() {
     setSavingRef(m.ref)
     setStatusMsg({ type: 'ok', text: '' })
     try {
+      const exactSizes = Array.isArray(m.sizes) ? m.sizes.filter(Boolean) : []
+      const sizeSet = new Set(exactSizes)
+      const prunedVariants = Array.isArray(m.color_variants)
+        ? m.color_variants.map((v) => ({
+            ...v,
+            sizes: Array.isArray(v?.sizes) ? v.sizes.filter((s) => sizeSet.has(s)) : [],
+          }))
+        : []
       await saveProductMedia({
         model_ref: m.ref,
         images: m.images || [],
-        sizes: m.sizes?.length ? m.sizes : ['S', 'M', 'L', 'XL', 'XXL'],
+        sizes: exactSizes,
         colors: m.colors || [],
         out_of_stock_colors: m.out_of_stock_colors || [],
         color_images: m.color_images || {},
+        color_variants: prunedVariants,
         description: m.description || '',
         is_published: m.is_published !== false,
       })
@@ -569,10 +619,10 @@ export default function AdminMediaPage() {
                 </div>
 
                 {/* Sizes */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <span className="text-xs font-extrabold text-[#162447] block">المقاسات المتوفرة</span>
                   <div className="flex flex-wrap gap-2">
-                    {PRESET_SIZES.map((sz) => {
+                    {(knownSizesByRef[m.ref] || PRESET_SIZES).map((sz) => {
                       const active = m.sizes.includes(sz)
                       return (
                         <button
@@ -580,7 +630,7 @@ export default function AdminMediaPage() {
                           type="button"
                           onClick={() => toggleSize(m, sz)}
                           aria-pressed={active}
-                          className={`min-h-[44px] px-3.5 rounded-full text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
+                          className={`min-h-[44px] min-w-[44px] px-3.5 rounded-full text-xs font-extrabold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
                             active
                               ? 'bg-[#162447] text-white border-[#162447]'
                               : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447]'
@@ -590,6 +640,31 @@ export default function AdminMediaPage() {
                         </button>
                       )
                     })}
+                  </div>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <input
+                      type="text"
+                      value={customSizeInputs[m.ref] || ''}
+                      onChange={(e) =>
+                        setCustomSizeInputs((prev) => ({ ...prev, [m.ref]: e.target.value }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          addCustomSize(m)
+                        }
+                      }}
+                      placeholder="مقاس آخر (مثال: 1، 2، 4XL)…"
+                      className="flex-1 min-h-[40px] h-10 px-3 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addCustomSize(m)}
+                      className="min-h-[40px] h-10 px-3.5 rounded-xl bg-[#f2efea] hover:bg-[#e5e0d8] text-[#162447] text-xs font-extrabold inline-flex items-center gap-1 shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>إضافة</span>
+                    </button>
                   </div>
                 </div>
 
@@ -656,96 +731,122 @@ export default function AdminMediaPage() {
                     </div>
                   )}
 
-                  {/* ALL preset colors (never sliced) */}
-                  <div className="flex flex-wrap gap-1.5">
+                  {/* Circular Swatches (44x44px touch targets) + '+ لون آخر' */}
+                  <div className="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-8 gap-x-2 gap-y-3 pt-1">
                     {PRESET_COLORS.map((preset) => {
                       const active = m.colors.some(
                         (c) => normalizeColorKey(c) === normalizeColorKey(preset.name)
                       )
-                      const presetSw = parseColorToken(preset.name)
-                      const activeStyle = active
-                        ? { backgroundColor: preset.hex, borderColor: presetSw.isLight ? '#111827' : preset.hex }
-                        : undefined
+                      const presetSw = parseColorToken(`${preset.name}|${preset.hex}`)
                       return (
                         <button
                           key={preset.name}
                           type="button"
                           onClick={() => togglePresetColor(m, preset)}
                           aria-pressed={active}
-                          style={activeStyle}
-                          className={`min-h-[38px] px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447] ${
-                            active
-                              ? presetSw.isLight
-                                ? 'text-[#111827] shadow-xs ring-1 ring-[#162447]/30'
-                                : 'text-white shadow-xs ring-1 ring-[#162447]/30'
-                              : 'bg-white text-[#111827] border-[#e5e0d8] hover:border-[#162447]/50'
-                          }`}
+                          aria-label={preset.name}
+                          className="flex flex-col items-center gap-1 group focus-visible:outline-none"
                         >
                           <span
-                            className={`w-3.5 h-3.5 rounded-full shrink-0 ${
-                              active
-                                ? presetSw.isLight
-                                  ? 'border border-[#111827]/40'
-                                  : 'border border-white/70'
-                                : 'border border-black/20'
-                            }`}
                             style={{ backgroundColor: preset.hex }}
-                            aria-hidden="true"
-                          />
-                          <span>{preset.name}</span>
+                            className={`w-11 h-11 rounded-full flex items-center justify-center transition btn-press ${
+                              active
+                                ? 'ring-2 ring-[#162447] ring-offset-2 shadow-md scale-[1.04]'
+                                : presetSw.isLight
+                                ? 'border border-[#111827]/25 group-hover:scale-105'
+                                : 'border border-black/10 group-hover:scale-105'
+                            }`}
+                          >
+                            {active && (
+                              <Check
+                                className={`w-4 h-4 stroke-[3] ${
+                                  presetSw.isLight ? 'text-[#162447]' : 'text-white'
+                                }`}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                          <span
+                            className={`text-[11px] leading-tight text-center line-clamp-1 ${
+                              active ? 'font-extrabold text-[#162447]' : 'font-semibold text-[#5b6475]'
+                            }`}
+                          >
+                            {preset.name}
+                          </span>
                         </button>
                       )
                     })}
-                  </div>
 
-                  {/* Custom color name + color picker */}
-                  <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
-                    <label className="sr-only" htmlFor={`custom-hex-${m.ref}`}>
-                      اختر درجة اللون المخصّص
-                    </label>
-                    <input
-                      id={`custom-hex-${m.ref}`}
-                      type="color"
-                      value={customEntry.hex}
-                      onChange={(e) =>
-                        setCustomColorInputs((prev) => ({
-                          ...prev,
-                          [m.ref]: { ...customEntry, hex: e.target.value },
-                        }))
-                      }
-                      className="w-11 h-11 p-1 rounded-xl border border-[#e5e0d8] bg-white cursor-pointer shrink-0"
-                    />
-                    <label className="sr-only" htmlFor={`custom-color-${m.ref}`}>
-                      اسم لون مخصّص
-                    </label>
-                    <input
-                      id={`custom-color-${m.ref}`}
-                      type="text"
-                      value={customEntry.name}
-                      onChange={(e) =>
-                        setCustomColorInputs((prev) => ({
-                          ...prev,
-                          [m.ref]: { ...customEntry, name: e.target.value },
-                        }))
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault()
-                          addCustomColor(m)
-                        }
-                      }}
-                      placeholder="لون مخصّص (مثال: بيستاش، غرونا، كراميل)…"
-                      className="flex-1 min-w-[160px] min-h-[44px] h-11 px-3 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
-                    />
                     <button
                       type="button"
-                      onClick={() => addCustomColor(m)}
-                      className="min-h-[44px] h-11 px-4 rounded-xl bg-[#f2efea] hover:bg-[#ead2de] text-[#162447] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
+                      onClick={() =>
+                        setShowCustomColorByRef((prev) => ({
+                          ...prev,
+                          [m.ref]: !prev[m.ref],
+                        }))
+                      }
+                      aria-expanded={Boolean(showCustomColorByRef[m.ref])}
+                      className="flex flex-col items-center gap-1 group focus-visible:outline-none"
                     >
-                      <Plus className="w-4 h-4" aria-hidden="true" />
-                      <span>إضافة لون</span>
+                      <span className="w-11 h-11 rounded-full border-2 border-dashed border-[#162447]/35 bg-[#faf8f5] text-[#162447] flex items-center justify-center group-hover:border-[#162447] transition btn-press">
+                        <Plus className="w-5 h-5" aria-hidden="true" />
+                      </span>
+                      <span className="text-[11px] font-extrabold text-[#162447] leading-tight text-center">
+                        لون آخر
+                      </span>
                     </button>
                   </div>
+
+                  {/* Custom color name + color picker (toggled by '+ لون آخر') */}
+                  {showCustomColorByRef[m.ref] && (
+                    <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
+                      <label className="sr-only" htmlFor={`custom-hex-${m.ref}`}>
+                        اختر درجة اللون المخصّص
+                      </label>
+                      <input
+                        id={`custom-hex-${m.ref}`}
+                        type="color"
+                        value={customEntry.hex}
+                        onChange={(e) =>
+                          setCustomColorInputs((prev) => ({
+                            ...prev,
+                            [m.ref]: { ...customEntry, hex: e.target.value },
+                          }))
+                        }
+                        className="w-11 h-11 p-1 rounded-xl border border-[#e5e0d8] bg-white cursor-pointer shrink-0"
+                      />
+                      <label className="sr-only" htmlFor={`custom-color-${m.ref}`}>
+                        اسم لون مخصّص
+                      </label>
+                      <input
+                        id={`custom-color-${m.ref}`}
+                        type="text"
+                        value={customEntry.name}
+                        onChange={(e) =>
+                          setCustomColorInputs((prev) => ({
+                            ...prev,
+                            [m.ref]: { ...customEntry, name: e.target.value },
+                          }))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            addCustomColor(m)
+                          }
+                        }}
+                        placeholder="اسم اللون (مثال: بيستاش، غرونا، كراميل)…"
+                        className="flex-1 min-w-[160px] min-h-[44px] h-11 px-3 rounded-xl bg-[#faf8f5] border border-[#162447]/20 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => addCustomColor(m)}
+                        className="min-h-[44px] h-11 px-4 rounded-xl bg-[#162447] text-white hover:bg-[#0f1a36] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#162447]"
+                      >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        <span>إضافة</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Description */}

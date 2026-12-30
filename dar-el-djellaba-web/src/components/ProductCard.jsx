@@ -2,30 +2,39 @@ import { Link } from '../lib/router'
 import { Sparkles } from 'lucide-react'
 import { formatDZD } from '../lib/format'
 
-export default function ProductCard({ product, variantCard = null, priority = false }) {
+export default function ProductCard({
+  product,
+  variantCard = null,
+  sizeOverride = null,
+  priority = false,
+}) {
   const isVariant = Boolean(variantCard?.isVariantCard && variantCard?.variant)
-  const activeVariant = isVariant ? variantCard.variant : null
+  const activeVariant = isVariant ? variantCard.variant : sizeOverride?.variant || null
 
-  const qty = isVariant ? Number(activeVariant.stock) || 0 : Number(product.availableQty) || 0
+  const qty = isVariant
+    ? Number(activeVariant.stock) || 0
+    : sizeOverride
+    ? Number(sizeOverride.qty) || 0
+    : Number(product.availableQty) || 0
   const soldOut = qty <= 0
   const lowStock = !soldOut && qty <= 5
 
   const cover = isVariant
     ? variantCard.coverImage || product.images?.[0]
-    : product.images?.[0]
+    : sizeOverride?.coverImage || product.images?.[0]
   const secondImage = isVariant
     ? variantCard.secondImage || ''
-    : product.images?.[1] || ''
+    : sizeOverride?.secondImage ?? (product.images?.[1] || '')
 
   const cardTo = isVariant
     ? variantCard.to
-    : `/product/${encodeURIComponent(product.ref)}`
+    : sizeOverride?.to || `/product/${encodeURIComponent(product.ref)}`
   const cardTitle = isVariant ? variantCard.displayName : product.name
 
   const metaParts = []
   if (product.fabric && product.fabric.trim()) metaParts.push(product.fabric.trim())
   const fabricText = metaParts.join(' • ')
-  const lowStockLabel = qty === 1 ? 'آخر قطعة' : `متبقي ${qty}`
+  const lowStockLabel = qty === 1 ? 'باقية قطعة واحدة' : `متبقي ${qty}`
 
   return (
     <Link

@@ -97,18 +97,11 @@ export default function OrderForm({
   onTotalChange,
   selectedColor,
   onColorChange,
+  initialSize = '',
 }) {
   const navigate = useNavigate()
   const hasVariants = Array.isArray(variants) && variants.length > 0
-  const sizes = useMemo(
-    () =>
-      hasVariants
-        ? getAllModelSizes(product, variants)
-        : product.sizes?.length
-        ? product.sizes
-        : ['S', 'M', 'L', 'XL', 'XXL'],
-    [hasVariants, product, variants]
-  )
+  const sizes = useMemo(() => getAllModelSizes(product), [product])
   const colors = product.colors || []
   const colorImages = product.color_images || {}
   const outOfStockColors = Array.isArray(product.out_of_stock_colors)
@@ -145,32 +138,57 @@ export default function OrderForm({
     [hasVariants, variants, color]
   )
 
+  const pickPreferredSize = (allowedList) => {
+    const list = Array.isArray(allowedList) ? allowedList.filter((s) => sizes.includes(s)) : []
+    if (!list.length) return ''
+    const cleanInit = String(initialSize || '').trim()
+    if (cleanInit && list.includes(cleanInit)) return cleanInit
+    return list[0]
+  }
+
   const [size, setSize] = useState(() => {
+    if (!sizes.length) return ''
     if (hasVariants && activeVariant) {
-      return !activeVariant.isOutOfStock ? activeVariant.sizes?.[0] || '' : ''
+      return !activeVariant.isOutOfStock ? pickPreferredSize(activeVariant.sizes) : ''
     }
-    return sizes[0] || ''
+    return pickPreferredSize(sizes)
   })
 
   const isSizeAvailable = (sz) => {
+    if (!sizes.includes(sz)) return false
     if (!hasVariants || !activeVariant) return true
     if (activeVariant.isOutOfStock) return false
     return (activeVariant.sizes || []).includes(sz)
   }
 
   useEffect(() => {
+    if (!sizes.length) {
+      setSize('')
+      return
+    }
     if (hasVariants) {
       const targetVar = findVariantByName(variants, color) || getFirstAvailableVariant(variants)
       if (!targetVar || targetVar.isOutOfStock) {
         setSize('')
-      } else if (!(targetVar.sizes || []).includes(size)) {
-        setSize(targetVar.sizes?.[0] || '')
+      } else {
+        const cleanInit = String(initialSize || '').trim()
+        const allowed = (targetVar.sizes || []).filter((s) => sizes.includes(s))
+        if (cleanInit && allowed.includes(cleanInit)) {
+          setSize(cleanInit)
+        } else if (!allowed.includes(size)) {
+          setSize(allowed[0] || '')
+        }
       }
-    } else if (!size || !sizes.includes(size)) {
-      setSize(sizes[0] || '')
+    } else {
+      const cleanInit = String(initialSize || '').trim()
+      if (cleanInit && sizes.includes(cleanInit)) {
+        setSize(cleanInit)
+      } else if (!size || !sizes.includes(size)) {
+        setSize(sizes[0] || '')
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [color, product?.ref, hasVariants])
+  }, [color, product?.ref, hasVariants, initialSize, sizes])
 
   useEffect(() => {
     if (!isColorControlled) {
@@ -387,7 +405,7 @@ export default function OrderForm({
     }
     if (hasVariants && activeVariant?.isOutOfStock) {
       errors.size = 'هذا اللون منتهي حالياً — يرجى اختيار لون آخر متوفر.'
-    } else if (!size || !isSizeAvailable(size)) {
+    } else if (sizes.length > 0 && (!size || !isSizeAvailable(size))) {
       errors.size = 'يرجى اختيار مقاس متوفر لهذا اللون.'
     }
     const cleanPhone = normalizeDzPhone(phone)
@@ -597,6 +615,7 @@ export default function OrderForm({
       </div>
 
       {/* Size Selector — 44x44px touch targets & gap-2 (auto-updated per selected color variant) */}
+      {sizes.length > 0 && (
       <div id="field-size-group" className="space-y-1.5 scroll-mt-24">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-extrabold text-[#162447]">
@@ -656,6 +675,7 @@ export default function OrderForm({
         )}
         <FieldError id="err-size" message={fieldErrors.size} />
       </div>
+      )}
 
       {/* Legacy Color Selector — shown ONLY for models without color_variants */}
       {!hasVariants && colors.length > 0 && (
